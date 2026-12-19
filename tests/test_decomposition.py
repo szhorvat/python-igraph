@@ -640,6 +640,87 @@ class CommunityTests(unittest.TestCase):
         self.assertMembershipsEqual(cl, [0, 1, 0, 0, 0, 1, 1, 1])
 
 
+    def testLeidenModularity(self):
+        import random
+
+        random.seed(42)
+        set_random_number_generator(random)
+
+        g = Graph.Famous("Zachary")
+        # Self-loops must be taken into account by the modularity objective
+        g.add_edges([(0, 0), (5, 5), (5, 5), (12, 12), (33, 33)])
+        cl = g.community_leiden("modularity", n_iterations=-1)
+        self.assertAlmostEqual(cl.quality, g.modularity(cl.membership), places=7)
+        self.assertAlmostEqual(cl.quality, cl.modularity, places=7)
+
+        # The objective function name is case-insensitive
+        cl = g.community_leiden("Modularity", n_iterations=-1)
+        self.assertAlmostEqual(cl.quality, g.modularity(cl.membership), places=7)
+
+        # Generalized modularity with a resolution parameter
+        cl = g.community_leiden("modularity", resolution=2, n_iterations=-1)
+        self.assertAlmostEqual(
+            cl.quality, g.modularity(cl.membership, resolution=2), places=7
+        )
+        self.assertAlmostEqual(cl.quality, cl.modularity, places=7)
+
+        # Weighted
+        weights = [1 + (i % 3) for i in range(g.ecount())]
+        cl = g.community_leiden("modularity", weights=weights, n_iterations=-1)
+        self.assertAlmostEqual(
+            cl.quality, g.modularity(cl.membership, weights=weights), places=7
+        )
+
+        # Directed graphs use the directed modularity
+        g = Graph.Famous("Zachary")
+        g.to_directed("random")
+        g.add_edges([(0, 0), (12, 12)])
+        cl = g.community_leiden("modularity", n_iterations=-1)
+        self.assertAlmostEqual(cl.quality, g.modularity(cl.membership), places=7)
+
+        # Negative weights are not allowed with modularity
+        weights = [1] * g.ecount()
+        weights[0] = -1
+        self.assertRaises(
+            InternalError, g.community_leiden, "modularity", weights=weights
+        )
+
+        # Custom node weights select the general interface
+        g = Graph.Famous("Zachary")
+        random.seed(42)
+        cl1 = g.community_leiden("modularity")
+        random.seed(42)
+        cl2 = g.community_leiden("modularity", node_weights=g.strength())
+        self.assertMembershipsEqual(cl1, cl2)
+        self.assertAlmostEqual(cl1.quality, cl2.quality, places=7)
+
+    def testLeidenCPM(self):
+        import random
+
+        random.seed(42)
+        set_random_number_generator(random)
+
+        g = Graph.Famous("Zachary")
+
+        # CPM: quality = (sum of within-community weights - resolution *
+        # sum of n_c^2 / 2) / m for undirected graphs
+        cl = g.community_leiden("CPM", resolution=0.1, n_iterations=-1)
+        sizes = cl.sizes()
+        internal = sum(
+            1 for e in g.es if cl.membership[e.source] == cl.membership[e.target]
+        )
+        expected = (internal - 0.1 * sum(s * s for s in sizes) / 2) / g.ecount()
+        self.assertAlmostEqual(cl.quality, expected, places=7)
+        # The modularity of the result is ordinary modularity
+        self.assertAlmostEqual(cl.modularity, g.modularity(cl.membership), places=7)
+
+        # CPM allows negative weights
+        weights = [1] * g.ecount()
+        weights[0] = -1
+        g.community_leiden("CPM", weights=weights)
+
+        self.assertRaises(ValueError, g.community_leiden, "foo")
+
 class CohesiveBlocksTests(unittest.TestCase):
     def genericTests(self, cbs):
         self.assertTrue(isinstance(cbs, CohesiveBlocks))

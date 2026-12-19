@@ -8,6 +8,16 @@
 
 ### Changed
 
+- `Graph.community_leiden()` now uses `igraph_community_leiden_simple()` from
+  the C core unless `node_weights` or `node_in_weights` is given. As a
+  result, NaN or infinite edge weights are rejected with all objective
+  functions.
+
+- The `modularity` attribute of the result of `Graph.community_leiden()` with
+  the `"CPM"` objective function is now ordinary modularity. Previously it was
+  generalized modularity with the CPM resolution parameter used as the
+  modularity resolution.
+
 - Dropped support for Python 3.9 and 3.10 as they have reached their end of
   life. The minimum supported Python version is now 3.11.
 
@@ -32,6 +42,17 @@
   `InternalError`.
 
 ### Fixed
+
+- `Graph.community_leiden(objective_function="modularity")` ignored
+  self-loops and edge directions in the null model, so it optimized the wrong
+  objective function on graphs with self-loops and on directed graphs.
+
+- `Graph.community_leiden(objective_function="modularity")` accepted negative
+  edge weights and returned partitions that optimized a meaningless objective
+  function. Negative weights are now rejected, as in `Graph.modularity()`.
+
+- `Graph.community_leiden()` ran the CPM objective function when
+  `objective_function` was `"modularity"` spelled with any uppercase letter.
 
 - `Graph.Chung_Lu()` truncated vertex weights to integers.
 
