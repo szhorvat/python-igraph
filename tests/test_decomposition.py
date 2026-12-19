@@ -694,7 +694,7 @@ class CommunityTests(unittest.TestCase):
         self.assertMembershipsEqual(cl1, cl2)
         self.assertAlmostEqual(cl1.quality, cl2.quality, places=7)
 
-    def testLeidenCPM(self):
+    def testLeidenCPMAndER(self):
         import random
 
         random.seed(42)
@@ -718,6 +718,25 @@ class CommunityTests(unittest.TestCase):
         weights = [1] * g.ecount()
         weights[0] = -1
         g.community_leiden("CPM", weights=weights)
+
+        # ER is CPM with resolution * p where p = 2m / n^2
+        n, m = g.vcount(), g.ecount()
+        p = 2 * m / n**2
+        random.seed(42)
+        cl1 = g.community_leiden("ER", resolution=1.5)
+        random.seed(42)
+        cl2 = g.community_leiden("CPM", resolution=1.5 * p)
+        self.assertMembershipsEqual(cl1, cl2)
+        self.assertAlmostEqual(cl1.quality, cl2.quality, places=7)
+        self.assertAlmostEqual(cl1.modularity, g.modularity(cl1.membership), places=7)
+
+        # ER is not available with custom node weights
+        self.assertRaises(
+            ValueError, g.community_leiden, "ER", node_weights=[1] * g.vcount()
+        )
+        self.assertRaises(
+            InternalError, g.community_leiden, "ER", weights=weights
+        )
 
         self.assertRaises(ValueError, g.community_leiden, "foo")
 
