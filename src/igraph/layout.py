@@ -651,9 +651,9 @@ def _layout_sugiyama(
     line. Vertices within the same layer are then permuted using the barycenter
     heuristic that tries to minimize edge crossings.
 
-    Dummy vertices will be added on edges that span more than one layer. The
-    returned layout therefore contains more rows than the number of nodes in
-    the original graph; the extra rows correspond to the dummy vertices.
+    Edges that span more than one layer may need to bend to avoid other
+    vertices. The control points of these bends are returned in the
+    C{edge_routing} property of the layout.
 
     B{References}:
 
@@ -661,29 +661,39 @@ def _layout_sugiyama(
         hierarchical system structures. I{IEEE Systems, Man and Cybernetics}
         11(2):109-125, 1981.
 
+      - ER Gansner, E Koutsofios, SC North and KP Vo: A technique for drawing
+        directed graphs. I{IEEE Transactions on Software Engineering}
+        19(3):214-230, 1993.
+
       - P Eades, X Lin and WF Smyth: A fast effective heuristic for the
         feedback arc set problem. I{Information Processing Letters} 47:319-323, 1993.
 
     @param layers: a vector specifying a non-negative integer layer index for
       each vertex, or the name of a numeric vertex attribute that contains
       the layer indices. If C{None}, a layering will be determined
-      automatically. For undirected graphs, a spanning tree will be extracted
-      and vertices will be assigned to layers using a breadth first search from
-      the node with the largest degree. For directed graphs, cycles are broken
-      by reversing the direction of edges in an approximate feedback arc set
-      using the heuristic of Eades, Lin and Smyth, and then using longest path
-      layering to place the vertices in layers.
-    @param weights: edge weights to be used. Can be a sequence or iterable or
-      even an edge attribute name.
+      automatically. For undirected graphs, vertices will be assigned to
+      layers using a breadth first search from the vertex with the largest
+      degree (or strength, if weights are given) in each component. For
+      directed graphs, cycles are broken by reversing the direction of edges
+      in an approximate feedback arc set using the heuristic of Eades, Lin and
+      Smyth. Then, for graphs with at most 1000 vertices, the layers are chosen
+      to minimize the total number of layers spanned by edges, following
+      Gansner et al. Larger graphs, or all graphs if igraph was compiled
+      without GLPK, use longest path layering instead.
+    @param weights: edge weights to be used when determining the layers
+      automatically. Can be a sequence or iterable or even an edge attribute
+      name. In directed graphs, edges with smaller weights are more likely to
+      be reversed when breaking cycles.
     @param hgap: minimum horizontal gap between vertices in the same layer.
     @param vgap: vertical gap between layers. The layer index will be
       multiplied by I{vgap} to obtain the Y coordinate.
     @param maxiter: maximum number of iterations to take in the crossing
       reduction step. Increase this if you feel that you are getting too many
       edge crossings.
-    @return: the calculated layout and an additional list of matrices where the
-      i-th matrix contains the control points of edge I{i} in the original graph
-      (or an empty matrix if no control points are needed on the edge)
+    @return: the calculated layout, with one row for each vertex. Its
+      C{edge_routing} property is a list of matrices where the i-th matrix
+      contains the control points of edge I{i}, or is empty if no control points
+      are needed on the edge.
     """
     coords, routing = GraphBase._layout_sugiyama(
         graph, layers, weights, hgap, vgap, maxiter
