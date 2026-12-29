@@ -119,6 +119,11 @@
 - Fixed memory corruption in the iterators returned by `Graph.bfsiter()` and
   `Graph.dfsiter()` when vertices were added to the graph during iteration.
 
+- `VertexDendrogram.as_clustering()` raised an `InternalError` when fewer
+  clusters were requested than possible, e.g. fewer than the number of
+  connected components of the graph. It now returns the smallest possible number
+  of clusters, as documented.
+
 ### Removed
 
 - Removed the undocumented `warnings` argument of `Graph.topological_sorting()`.
