@@ -99,7 +99,9 @@ def _community_leading_eigenvector(
     return VertexClustering(graph, membership, modularity=q)
 
 
-def _community_label_propagation(graph, weights=None, initial=None, fixed=None):
+def _community_label_propagation(
+    graph, weights=None, initial=None, fixed=None, variant="dominance"
+):
     """Finds the community structure of the graph according to the label
     propagation method of Raghavan et al.
 
@@ -127,6 +129,10 @@ def _community_label_propagation(graph, weights=None, initial=None, fixed=None):
     time algorithm to detect community structures in large-scale networks.
     I{Phys Rev} E 76:036106, 2007. U{https://arxiv.org/abs/0709.2938}.
 
+    B{Reference} for the C{"fast"} variant: Traag, V.A. and Šubelj, L. Large
+    network community detection by fast label propagation. I{Scientific Reports}
+    13:2701, 2023. U{https://arxiv.org/abs/2209.13338}.
+
     @param weights: name of an edge attribute or a list containing
       edge weights
     @param initial: name of a vertex attribute or a list containing
@@ -139,11 +145,31 @@ def _community_label_propagation(graph, weights=None, initial=None, fixed=None):
       It only makes sense if initial labels are also given. Unlabeled
       vertices cannot be fixed. It may also be the name of a vertex
       attribute; each attribute value will be interpreted as a Boolean.
+    @param variant: the variant of the algorithm to use. A label is dominant
+      for a vertex if no other label is more frequent among its neighbors,
+      taking edge weights into account. In undirected graphs, every vertex has
+      a dominant label at the end with all variants. Possible values are:
+
+        - C{"dominance"}: every vertex is updated in each iteration to a label
+          chosen randomly from its dominant labels. After each iteration, an
+          additional pass checks whether the labels of all vertices are
+          dominant, and the algorithm ends if they are. This is the default.
+
+        - C{"retention"}: a vertex keeps its current label if it is already
+          dominant. The algorithm ends when no label changes in an iteration.
+
+        - C{"fast"}: labels are chosen randomly from the dominant ones, as with
+          C{"dominance"}, but only those vertices are visited again whose
+          neighbors have changed their labels. This is usually the fastest
+          variant on large graphs.
+
     @return: an appropriate L{VertexClustering} object.
     """
     if isinstance(fixed, str):
         fixed = [bool(o) for o in graph.vs[fixed]]
-    cl = GraphBase.community_label_propagation(graph, weights, initial, fixed)
+    cl = GraphBase.community_label_propagation(
+        graph, weights, initial, fixed, variant=variant
+    )
     return VertexClustering(graph, cl, modularity_params={"weights": weights})
 
 

@@ -18982,9 +18982,11 @@ struct PyMethodDef igraphmodule_Graph_methods[] = {
    "  It only makes sense if initial labels are also given. Unlabeled\n"
    "  vertices cannot be fixed. Note that vertex attribute names are not\n"
    "  accepted here.\n"
-   "@param variant: the variant of the algorithm to use: C{\"dominance\"}, \n"
-   "  C{\"retention\"} or C{\"fast\"}. See the documentation of the C core\n"
-   "  of igraph for details.\n"
+   "@param variant: the variant of the algorithm to use: C{\"dominance\"}\n"
+   "  checks after each iteration whether the labels of all vertices are\n"
+   "  dominant, C{\"retention\"} keeps the current label of a vertex if it is\n"
+   "  already dominant, and C{\"fast\"} visits only those vertices again whose\n"
+   "  neighbors have changed their labels.\n"
    "@return: the resulting membership vector\n"
   },
   {"community_leading_eigenvector", (PyCFunction) igraphmodule_Graph_community_leading_eigenvector,

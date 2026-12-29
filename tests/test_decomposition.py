@@ -2,6 +2,8 @@ import math
 import random
 import unittest
 
+from collections import defaultdict
+
 from igraph import (
     Clustering,
     CohesiveBlocks,
@@ -383,6 +385,44 @@ class CommunityTests(unittest.TestCase):
             and cl.membership[49] != cl.membership[99]
         )
         self.assertTrue(x >= 0 and x <= 5 for x in cl.membership)
+
+    def testLabelPropagationVariant(self):
+        # All variants must end with a dominant label for every vertex
+        g = Graph.Famous("Zachary")
+        weights = [1 + i % 3 for i in range(g.ecount())]
+        for variant in ("dominance", "retention", "fast"):
+            cl = g.community_label_propagation(weights=weights, variant=variant)
+            for v in range(g.vcount()):
+                counts = defaultdict(int)
+                for eid in g.incident(v):
+                    edge = g.es[eid]
+                    other = edge.target if edge.source == v else edge.source
+                    counts[cl.membership[other]] += weights[eid]
+                self.assertEqual(counts[cl.membership[v]], max(counts.values()))
+
+        # All labels are dominant but tied in the ring. The separate edge has
+        # non-dominant labels, so the algorithm cannot stop immediately.
+        g = Graph.Ring(4) + Graph.Full(2)
+        initial = [0, 0, 1, 1, 2, 3]
+
+        def ring_results(**kwds):
+            return {
+                tuple(
+                    g.community_label_propagation(
+                        initial=initial, **kwds
+                    ).membership[:4]
+                )
+                for _ in range(100)
+            }
+
+        self.assertEqual(ring_results(variant="retention"), {(0, 0, 1, 1)})
+        self.assertGreater(len(ring_results()), 1)
+        self.assertGreater(len(ring_results(variant="dominance")), 1)
+        self.assertGreater(len(ring_results(variant="fast")), 1)
+
+        self.assertRaises(
+            ValueError, g.community_label_propagation, variant="nonexistent"
+        )
 
     def testMultilevel(self):
         # Example graph from the paper
