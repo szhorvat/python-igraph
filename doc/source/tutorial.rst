@@ -8,7 +8,7 @@
 Tutorial
 ========
 
-This page is a detailed tutorial of |igraph|'s Python capabilities. To get an quick impression of what |igraph| can do, check out the :doc:`tutorials/quickstart`. If you have not installed |igraph| yet, follow the section titled :doc:`install`.
+This page is a detailed tutorial of |igraph|'s Python capabilities. To get a quick impression of what |igraph| can do, check out the :doc:`tutorials/quickstart`. If you have not installed |igraph| yet, follow the section titled :doc:`install`.
 
 .. note::
    For the impatient reader, see the :doc:`tutorials/index` page for short, self-contained examples.
@@ -74,7 +74,7 @@ We can print the graph to get a summary of its nodes and edges::
   + edges:
   0--1 0--5
 
-This means: **U** ndirected graph with **10** vertices and **2** edges, with the exact edges listed out. If the graph has a `name` attribute, it is printed as well.
+This means: **U**\ ndirected graph with **10** vertices and **2** edges, with the exact edges listed out. If the graph has a `name` attribute, it is printed as well.
 
 .. note::
 
@@ -153,7 +153,7 @@ Generating graphs
 =================
 
 |igraph| includes both deterministic and stochastic graph generators (see :doc:`generation`).
-*Deterministic* generators produce the same graph every time you call the fuction, e.g.::
+*Deterministic* generators produce the same graph every time you call the function, e.g.::
 
   >>> g = ig.Graph.Tree(127, 2)
   >>> ig.summary(g)
@@ -168,7 +168,7 @@ parameters::
   >>> g2.get_edgelist() == g.get_edgelist()
   True
 
-The above code snippet also shows you that the :meth:`~Graph.get_edgelist()` method,
+The above code snippet also shows you the :meth:`~Graph.get_edgelist()` method,
 which returns a list of source and target vertices for all edges, sorted by edge ID.
 If you print the first 10 elements, you get::
 
@@ -358,7 +358,7 @@ based on attributes or structural properties, |igraph| gives you an easier way t
   >>> g.vs.select(_degree=g.maxdegree())["name"]
   ['Claire']
 
-The syntax may seem a little bit awkward for the first sight, so let's try to interpret
+The syntax may seem a little bit awkward at first sight, so let's try to interpret
 it step by step. :meth:`~VertexSeq.select` is a method of :class:`VertexSeq` and its
 sole purpose is to filter a :class:`VertexSeq` based on the properties of individual
 vertices. The way it filters the vertices depends on its positional and keyword
@@ -445,7 +445,7 @@ Keyword argument Meaning
                  the keyword argument, which must be a sequence in this case
 ---------------- ----------------------------------------------------------------
 ``name_notin``   The attribute/property value must *not be included in* the value
-                 of the the keyword argument, which must be a sequence in this
+                 of the keyword argument, which must be a sequence in this
                  case
 ================ ================================================================
 
@@ -894,7 +894,7 @@ Keyword argument Purpose
 ================ ================================================================
 ``autocurve``    Whether to determine the curvature of the edges automatically in
                  graphs with multiple edges. The default is ``True`` for graphs
-                 with less than 10.000 edges and ``False`` otherwise.
+                 with fewer than 10,000 edges and ``False`` otherwise.
 ---------------- ----------------------------------------------------------------
 ``bbox``         The bounding box of the plot. This must be a tuple containing
                  the desired width and height of the plot. The default plot is
@@ -948,7 +948,7 @@ edges. So, this would work::
   >>> ig.plot(g, vertex_color="green")
 
 But this would not, as it would treat the items in the tuple as palette indices
-for the first, second and third vertoces::
+for the first, second and third vertices::
 
   >>> ig.plot(g, vertex_color=(1, 0, 0))
 

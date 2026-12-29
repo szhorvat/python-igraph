@@ -62,7 +62,7 @@ To get the vertices at the two ends of an edge, use :attr:`Edge.source` and :att
     >>> e = g.es[0]
     >>> v1, v2 = e.source, e.target
 
-Vice versa, to get the edge if from the source and target vertices, you can use :meth:`Graph.get_eid` or, for multiple pairs of source/targets,
+Vice versa, to get the edge id from the source and target vertices, you can use :meth:`Graph.get_eid` or, for multiple pairs of source/targets,
 :meth:`Graph.get_eids`. The boolean version, asking whether two vertices are directly connected, is :meth:`Graph.are_adjacent`.
 
 To get the edges incident on a vertex, you can use :meth:`Vertex.incident`, :meth:`Vertex.out_edges` and
@@ -358,7 +358,7 @@ Clustering
 
 Simplification, permutations and rewiring
 +++++++++++++++++++++++++++++++++++++++++
-To check is a graph is simple, you can use :meth:`Graph.is_simple`::
+To check if a graph is simple, you can use :meth:`Graph.is_simple`::
 
     >>> g.is_simple()
 
@@ -398,7 +398,7 @@ The function :meth:`Graph.decompose` decomposes the graph into its connected com
 
 The function :meth:`Graph.compose` returns the composition of two graphs. This is not the inverse of :meth:`Graph.decompose`: the composition contains an edge `(i, j)` if there is a vertex `k` such that the first graph has an edge `(i, k)` and the second graph has an edge `(k, j)`.
 
-To compute the subgraph spannes by some vertices/edges, use :meth:`Graph.subgraph` (aka :meth:`Graph.induced_subgraph`) and :meth:`Graph.subgraph_edges`::
+To compute the subgraph spanned by some vertices/edges, use :meth:`Graph.subgraph` (aka :meth:`Graph.induced_subgraph`) and :meth:`Graph.subgraph_edges`::
 
     >>> g_sub = g.subgraph([0, 1])
     >>> g_sub = g.subgraph_edges([0])

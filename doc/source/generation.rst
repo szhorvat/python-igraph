@@ -95,7 +95,7 @@ and
 From pandas DataFrame(s)
 ++++++++++++++++++++++++
 
-A common practice is to store edges in a `pandas.DataFrame`, where the two first columns are the source and target vertex ids,
+A common practice is to store edges in a `pandas.DataFrame`, where the first two columns are the source and target vertex ids,
 and any additional column indicates edge attributes. You can generate a graph via :meth:`Graph.DataFrame`::
 
     >>> g = Graph.DataFrame(edges, directed=False)
@@ -150,7 +150,7 @@ Lattice
 
     >>> g = Graph.Lattice(dim=[3, 3], circular=False)
 
-creates a 3×3 grid in two dimensions (9 vertices total). `circular` is used to connect each edge of the lattice back onto the other side, a process also known as "periodic boundary condition" that is sometimes helpful to smoothen out edge effects.
+creates a 3×3 grid in two dimensions (9 vertices total). `circular` is used to connect each edge of the lattice back onto the other side, a process also known as "periodic boundary condition" that is sometimes helpful to smooth out edge effects.
 
 The one dimensional case (path graph or cycle graph) is important enough to deserve its own constructor :meth:`Graph.Ring`, which can be circular or not::
 
@@ -186,8 +186,8 @@ Random graphs
 Stochastic graphs can be created according to several different models or games:
 
  - Barabási-Albert model: :meth:`Graph.Barabasi`
- - Erdős-Rényi: :meth:`Graph.Erdos_Renyi`
- - Watts-Strogatz :meth:`Graph.Watts_Strogatz`
+ - Erdős-Rényi model: :meth:`Graph.Erdos_Renyi`
+ - Watts-Strogatz model: :meth:`Graph.Watts_Strogatz`
  - stochastic block model :meth:`Graph.SBM`
  - random tree :meth:`Graph.Tree_Game`
  - forest fire game :meth:`Graph.Forest_Fire`

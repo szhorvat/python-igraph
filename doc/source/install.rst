@@ -94,11 +94,11 @@ Compiling step by step
 ----------------------
 
 This section should be rarely used in practice but explains how to compile and
-install |igraph| step by step from a local checkout, i.e. _not_ relying on
+install |igraph| step by step from a local checkout, i.e. *not* relying on
 ``pip`` to fetch the sources. (You would still need ``pip`` to install from
 source, or a PEP 517-compliant build frontend like
 `build <https://pypa-build.readthedocs.io/en/stable/>`_ to build an installable
-Python wheel.
+Python wheel.)
 
 First, obtain the bleeding-edge source code from Github::
 
@@ -161,11 +161,11 @@ supposed to install it, but in case it was not installed on your system, you can
 
 Q: I am trying to use |igraph| but get errors about something called Cairo
 ----------------------------------------------------------------------------------
-A: |igraph| by default uses a third-party called `Cairo <https://www.cairographics.org>`_ for plotting.
+A: |igraph| by default uses a third-party library called `Cairo <https://www.cairographics.org>`_ for plotting.
 If Cairo is not installed on your computer, you might get an import error. This error is most commonly
 encountered on Windows machines.
 
-There are two solutions to this problem: installing Cairo or, if you are using a recent versions of
+There are two solutions to this problem: installing Cairo or, if you are using a recent version of
 |igraph|, switching to the :mod:`matplotlib` plotting backend.
 
 **1. Install Cairo**: As explained `here <https://pycairo.readthedocs.io/en/latest/getting_started.html>`_,
