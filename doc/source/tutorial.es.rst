@@ -8,6 +8,9 @@
 Tutorial (Español)
 ==================
 
+.. note::
+   Esta traducción puede no estar al día con respecto a la versión en inglés. Para consultar la información más reciente, vea el :doc:`tutorial en inglés <tutorial>`.
+
 Esta página es un tutorial detallado de las capacidades de |igraph| para Python. Para obtener una impresión rápida de lo que |igraph| puede hacer, consulte el :doc:`tutorials/quickstart`. Si aún no ha instalado |igraph|, siga las instrucciones de :doc:`install`.
 
 .. note::
