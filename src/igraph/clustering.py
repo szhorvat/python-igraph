@@ -818,19 +818,28 @@ class VertexDendrogram(Dendrogram):
         """Cuts the dendrogram at the given level and returns a corresponding
         L{VertexClustering} object.
 
-        @param n: the desired number of clusters. Merges are replayed from the
-          beginning until the membership vector has exactly M{n} distinct elements
-          or until there are no more recorded merges, whichever happens first.
+        @param n: the desired number of clusters; must be positive unless the
+          graph has no vertices. Merges are replayed from the beginning until
+          the membership vector has exactly M{n} distinct elements or until
+          there are no more recorded merges, whichever happens first. This
+          means that the result may have more than M{n} clusters. In
+          particular, community detection methods do not merge different
+          connected components of a disconnected graph, so the result has at
+          least as many clusters as there are components.
           If C{None}, the optimal count hint given by the clustering algorithm
-          will be used If the optimal count was not given either, it will be
+          will be used. If the optimal count was not given either, it will be
           calculated by selecting the level where the modularity is maximal.
         @return: a new L{VertexClustering} object.
         """
         if n is None:
             n = self.optimal_count
         num_elts = self._graph.vcount()
+        if n < 1 and num_elts > 0:
+            raise ValueError("The number of clusters must be positive.")
+        # The dendrogram may be incomplete, e.g. when the graph is disconnected
+        num_steps = min(num_elts - n, len(self._merges))
         idgen = UniqueIdGenerator()
-        membership = community_to_membership(self._merges, num_elts, num_elts - n)
+        membership = community_to_membership(self._merges, num_elts, num_steps)
         membership = [idgen[m] for m in membership]
         return VertexClustering(
             self._graph, membership, modularity_params=self._modularity_params

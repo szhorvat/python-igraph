@@ -267,6 +267,44 @@ class CommunityTests(unittest.TestCase):
         self.assertMembershipsEqual(cl, [0, 0, 0, 1, 1])
         self.assertAlmostEqual(cl.q, 0.2750, places=3)
 
+    def testCutIncompleteDendrogram(self):
+        # Two triangles and an isolated vertex: no merges between components
+        g = Graph.Full(3) + Graph.Full(3) + Graph(1)
+        components = [0, 0, 0, 1, 1, 1, 2]
+        for method in (
+            g.community_edge_betweenness,
+            g.community_fastgreedy,
+            g.community_walktrap,
+        ):
+            with self.subTest(method=method.__name__):
+                dendrogram = method()
+                for n in (1, 2, 3):
+                    cl = dendrogram.as_clustering(n)
+                    self.assertMembershipsEqual(cl, components)
+                self.assertEqual(len(dendrogram.as_clustering(4)), 4)
+                self.assertEqual(len(dendrogram.as_clustering(7)), 7)
+                for n in (0, -1):
+                    with self.assertRaises(ValueError):
+                        dendrogram.as_clustering(n)
+
+        # The number of clusters may also come from the method itself
+        cl = g.community_edge_betweenness(clusters=1).as_clustering()
+        self.assertMembershipsEqual(cl, components)
+
+        # No merges at all
+        cl = Graph(3).community_walktrap().as_clustering(1)
+        self.assertMembershipsEqual(cl, [0, 1, 2])
+
+        # No vertices
+        cl = Graph().community_walktrap().as_clustering()
+        self.assertEqual(cl.membership, [])
+
+        # Complete dendrogram
+        dendrogram = Graph.Full(4).community_walktrap()
+        self.assertMembershipsEqual(dendrogram.as_clustering(1), [0] * 4)
+        with self.assertRaises(ValueError):
+            dendrogram.as_clustering(0)
+
     def testEigenvector(self):
         g = Graph.Full(5) + Graph.Full(5)
         g.add_edges([(0, 5)])
