@@ -6,6 +6,9 @@
 
 - Added support for Python 3.15.
 
+- `Graph.community_label_propagation()` now has a `variant` argument to select
+  the variant of the algorithm (`"dominance"`, `"retention"` or `"fast"`).
+
 ### Changed
 
 - Dropped support for Python 3.9 and 3.10 as they have reached their end of
