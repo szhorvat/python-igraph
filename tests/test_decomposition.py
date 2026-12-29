@@ -7,6 +7,7 @@ from igraph import (
     CohesiveBlocks,
     Cover,
     Graph,
+    GraphBase,
     Histogram,
     InternalError,
     UniqueIdGenerator,
@@ -266,6 +267,51 @@ class CommunityTests(unittest.TestCase):
         cl = g.community_edge_betweenness(weights="weight").as_clustering()
         self.assertMembershipsEqual(cl, [0, 0, 0, 1, 1])
         self.assertAlmostEqual(cl.q, 0.2750, places=3)
+
+    def testEdgeBetweennessLengths(self):
+        g = Graph.Famous("Zachary")
+
+        # Equal lengths have no effect
+        self.assertEqual(
+            GraphBase.community_edge_betweenness(g),
+            GraphBase.community_edge_betweenness(g, lengths=[2] * g.ecount()),
+        )
+
+        # Compare with a direct implementation of the method. The weights and
+        # lengths are chosen so that there are no ties.
+        g.es["weight"] = [1 + math.sqrt(2) * i % 1 for i in range(g.ecount())]
+        g.es["length"] = [1 + math.sqrt(3) * i % 1 for i in range(g.ecount())]
+
+        expected = [g.connected_components().membership]
+        h = g.copy()
+        while h.ecount() > 0:
+            scores = [
+                b / w
+                for b, w in zip(h.edge_betweenness(weights="length"), h.es["weight"])
+            ]
+            h.delete_edges(scores.index(max(scores)))
+            membership = h.connected_components().membership
+            if membership != expected[-1]:
+                expected.append(membership)
+
+        for lengths in ("length", g.es["length"]):
+            dendrogram = g.community_edge_betweenness(weights="weight", lengths=lengths)
+            for n, membership in enumerate(expected, 1):
+                self.assertMembershipsEqual(dendrogram.as_clustering(n), membership)
+
+        # Lengths do not affect the modularity, only weights do
+        cl = dendrogram.as_clustering()
+        self.assertAlmostEqual(
+            cl.modularity, g.modularity(cl.membership, weights="weight")
+        )
+
+    def testEdgeBetweennessInvalidLengths(self):
+        g = Graph.Ring(4)
+        for lengths in ([1, 1, 1], [1, 1, 1, 0], [1, 1, 1, -1], [1, 1, 1, math.nan]):
+            with self.assertRaises(InternalError):
+                g.community_edge_betweenness(lengths=lengths)
+        with self.assertRaises(KeyError):
+            g.community_edge_betweenness(weights=[1] * 4, lengths="nonexistent")
 
     def testEigenvector(self):
         g = Graph.Full(5) + Graph.Full(5)

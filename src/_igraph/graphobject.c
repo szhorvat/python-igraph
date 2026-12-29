@@ -13214,15 +13214,15 @@ PyObject *igraphmodule_Graph_modularity_matrix(igraphmodule_GraphObject *self,
  * Newman's edge betweenness method
  */
 PyObject *igraphmodule_Graph_community_edge_betweenness(igraphmodule_GraphObject *self, PyObject *args, PyObject *kwds) {
-  static char *kwlist[] = { "directed", "weights", NULL };
+  static char *kwlist[] = { "directed", "weights", "lengths", NULL };
   int directed = 1;
-  PyObject *weights_o = Py_None;
+  PyObject *weights_o = Py_None, *lengths_o = Py_None;
   PyObject *res, *qs, *ms;
   igraph_matrix_int_t merges;
   igraph_vector_t q;
-  igraph_vector_t *weights = NULL;
+  igraph_vector_t *weights = NULL, *lengths = NULL;
 
-  if (!PyArg_ParseTupleAndKeywords(args, kwds, "|pO", kwlist, &directed, &weights_o)) {
+  if (!PyArg_ParseTupleAndKeywords(args, kwds, "|pOO", kwlist, &directed, &weights_o, &lengths_o)) {
     return NULL;
   }
 
@@ -13230,9 +13230,19 @@ PyObject *igraphmodule_Graph_community_edge_betweenness(igraphmodule_GraphObject
     return NULL;
   }
 
+  if (igraphmodule_attrib_to_vector_t(lengths_o, self, &lengths, ATTRIBUTE_TYPE_EDGE)) {
+    if (weights) {
+      igraph_vector_destroy(weights); free(weights);
+    }
+    return NULL;
+  }
+
   if (igraph_matrix_int_init(&merges, 0, 0)) {
     if (weights) {
       igraph_vector_destroy(weights); free(weights);
+    }
+    if (lengths) {
+      igraph_vector_destroy(lengths); free(lengths);
     }
     return igraphmodule_handle_igraph_error();
   }
@@ -13241,6 +13251,9 @@ PyObject *igraphmodule_Graph_community_edge_betweenness(igraphmodule_GraphObject
     igraph_matrix_int_destroy(&merges);
     if (weights) {
       igraph_vector_destroy(weights); free(weights);
+    }
+    if (lengths) {
+      igraph_vector_destroy(lengths); free(lengths);
     }
     return igraphmodule_handle_igraph_error();
   }
@@ -13254,19 +13267,25 @@ PyObject *igraphmodule_Graph_community_edge_betweenness(igraphmodule_GraphObject
         /* membership = */ NULL,
         directed,
         weights,
-        /* lengths = */ NULL)) {
+        lengths)) {
 
     igraph_vector_destroy(&q);
     igraph_matrix_int_destroy(&merges);
     if (weights) {
       igraph_vector_destroy(weights); free(weights);
     }
-    
-    return igraphmodule_handle_igraph_error();;
+    if (lengths) {
+      igraph_vector_destroy(lengths); free(lengths);
+    }
+
+    return igraphmodule_handle_igraph_error();
   }
 
   if (weights) {
     igraph_vector_destroy(weights); free(weights);
+  }
+  if (lengths) {
+    igraph_vector_destroy(lengths); free(lengths);
   }
 
   qs = igraphmodule_vector_t_to_PyList(&q, IGRAPHMODULE_TYPE_FLOAT);
@@ -19048,30 +19067,28 @@ struct PyMethodDef igraphmodule_Graph_methods[] = {
   {"community_edge_betweenness",
   (PyCFunction)igraphmodule_Graph_community_edge_betweenness,
   METH_VARARGS | METH_KEYWORDS,
-  "community_edge_betweenness(directed=True, weights=None)\n--\n\n"
+  "community_edge_betweenness(directed=True, weights=None, lengths=None)\n--\n\n"
   "Community structure detection based on the betweenness of the edges in\n"
-  "the network. This algorithm was invented by M Girvan and MEJ Newman,\n"
-  "see: M Girvan and MEJ Newman: Community structure in social and biological\n"
-  "networks, Proc. Nat. Acad. Sci. USA 99, 7821-7826 (2002).\n\n"
-  "The idea is that the betweenness of the edges connecting two communities\n"
-  "is typically high. So we gradually remove the edge with the highest\n"
-  "betweenness from the network and recalculate edge betweenness after every\n"
-  "removal, as long as all edges are removed.\n\n"
-  "When edge weights are given, the ratio of betweenness and weight values\n"
-  "is used to choose which edges to remove first, as described in\n"
-  "M. E. J. Newman: Analysis of Weighted Networks (2004), Section C.\n"
-  "Thus, edges with large weights are treated as strong connections,\n"
-  "and will be removed later than weak connections having similar betweenness.\n"
-  "Weights are also used for calculating modularity.\n\n"
+  "the graph, also known as the Girvan-Newman algorithm.\n\n"
   "Attention: this function is wrapped in a more convenient syntax in the\n"
-  "derived class L{Graph}. It is advised to use that instead of this version.\n\n"
-  "@param directed: whether to take into account the directedness of the edges\n"
-  "  when we calculate the betweenness values.\n"
+  "derived class L{Graph}. It is advised to use that instead of this version.\n"
+  "See L{Graph.community_edge_betweenness()} for a detailed description of\n"
+  "the method.\n\n"
+  "@param directed: whether to use directed paths when calculating the\n"
+  "  betweenness values, and the directed version of modularity. Ignored\n"
+  "  for undirected graphs.\n"
   "@param weights: name of an edge attribute or a list containing\n"
-  "  edge weights. Higher weights indicate stronger connections.\n\n"
+  "  edge weights. Higher weights indicate stronger connections. Weights\n"
+  "  must be strictly positive. They are used to divide the betweenness\n"
+  "  values and to calculate the modularity, but do not affect path lengths.\n"
+  "@param lengths: name of an edge attribute or a list containing\n"
+  "  edge lengths, used for finding shortest paths when calculating the\n"
+  "  betweenness values. Lengths must be strictly positive. C{None} means\n"
+  "  that all edges have the same length.\n"
   "@return: a tuple with the merge matrix that describes the dendrogram\n"
-  "  and the modularity scores before each merge. The modularity scores\n"
-  "  use the weights if the original graph was weighted.\n"
+  "  and a list of modularity scores: the score before the first merge,\n"
+  "  followed by the score after each merge. The modularity scores use the\n"
+  "  weights if they were given.\n"
   },
   {"community_optimal_modularity",
    (PyCFunction) igraphmodule_Graph_community_optimal_modularity,

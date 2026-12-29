@@ -223,40 +223,77 @@ def _community_optimal_modularity(graph, *args, **kwds):
     return VertexClustering(graph, membership, modularity)
 
 
-def _community_edge_betweenness(graph, clusters=None, directed=True, weights=None):
+def _community_edge_betweenness(
+    graph, clusters=None, directed=True, weights=None, lengths=None
+):
     """Community structure based on the betweenness of the edges in the
-    network.
+    graph, also known as the Girvan-Newman algorithm.
+
+    This method is provided primarily for its educational value, for
+    reproducibility, and for historical interest, as it is among the first
+    community detection methods developed for complex networks. It is not
+    recommended for modern data analysis work: it is slow and performs worse
+    on benchmarks than more recent methods, such as
+    L{Graph.community_leiden()}.
 
     The idea is that the betweenness of the edges connecting two
     communities is typically high, as many of the shortest paths between
-    nodes in separate communities go through them. So we gradually remove
-    the edge with the highest betweenness and recalculate the betweennesses
-    after every removal. This way sooner or later the network falls of to
-    separate components. The result of the clustering will be represented
-    by a dendrogram.
+    vertices in separate communities pass through them. The algorithm
+    successively removes the edge with the highest betweenness, recalculating
+    the betweenness values after each removal. This way the graph eventually
+    splits into two components, then one of these components splits again,
+    and so on, until all edges are removed. The result is represented by a
+    dendrogram. If the graph is not connected, the dendrogram does not merge
+    its connected components with each other.
 
-    When edge weights are given, the ratio of betweenness and weight values
-    is used to choose which edges to remove first, as described in
-    M. E. J. Newman: Analysis of Weighted Networks (2004), Section C.
-    Thus, edges with large weights are treated as strong connections,
-    and will be removed later than weak connections having similar betweenness.
-    Weights are also used for calculating modularity.
+    In directed graphs, when C{directed} is C{True}, the directed versions of
+    betweenness and modularity are used. However, only splits into I{weakly}
+    connected components are detected.
+
+    Edge weights and edge lengths play different roles:
+
+      - C{weights} are connection strengths. The edge to remove is chosen based
+        on the ratio of its betweenness and its weight, as described in Section
+        II.C of Newman (2004). Thus, edges with large weights are removed later
+        than edges with small weights and similar betweenness. Weights are also
+        used for calculating the modularity. They do not affect the lengths of
+        paths.
+
+      - C{lengths} are used only for finding the shortest paths when
+        calculating betweenness values. They do not affect the modularity.
+
+    Attention: before python-igraph 1.0, C{weights} were interpreted as edge
+    lengths when calculating betweenness values. If you used C{weights} to
+    specify lengths, use C{lengths} instead.
+
+    B{References}
+
+      - M. Girvan and M. E. J. Newman: Community structure in social and
+        biological networks, I{PNAS} 99, 7821-7826 (2002).
+        U{https://doi.org/10.1073/pnas.122653799}.
+      - M. E. J. Newman: Analysis of weighted networks, I{Phys Rev E} 70,
+        056131 (2004). U{https://doi.org/10.1103/PhysRevE.70.056131},
+        U{https://arxiv.org/abs/cond-mat/0407503}.
 
     @param clusters: the number of clusters we would like to see. This
       practically defines the "level" where we "cut" the dendrogram to
       get the membership vector of the vertices. If C{None}, the dendrogram
-      is cut at the level that maximizes the modularity when the graph is
-      unweighted; otherwise the dendrogram is cut at a single cluster
-      (because cluster count selection based on modularities does not make
-      sense for this method if not all the weights are equal).
-    @param directed: whether the directionality of the edges should be
-      taken into account or not.
+      is cut at the level that maximizes the modularity. The dendrogram
+      cannot be cut into fewer clusters than the number of (weakly) connected
+      components of the graph.
+    @param directed: whether to use directed paths when calculating the
+      betweenness values, and the directed version of modularity. Ignored for
+      undirected graphs.
     @param weights: name of an edge attribute or a list containing
-      edge weights. Higher weights indicate stronger connections.
+      edge weights. Higher weights indicate stronger connections. Weights
+      must be strictly positive.
+    @param lengths: name of an edge attribute or a list containing
+      edge lengths. Lengths must be strictly positive. If C{None}, all edges
+      are assumed to have the same length.
     @return: a L{VertexDendrogram} object, initially cut at the maximum
       modularity or at the desired number of clusters.
     """
-    merges, qs = GraphBase.community_edge_betweenness(graph, directed, weights)
+    merges, qs = GraphBase.community_edge_betweenness(graph, directed, weights, lengths)
     if clusters is None:
         if qs is not None:
             clusters = _optimal_cluster_count_from_merges_and_modularity(
