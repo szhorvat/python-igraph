@@ -6,6 +6,10 @@
 
 - Added support for Python 3.15.
 
+- `Graph.community_edge_betweenness()` now has a `lengths` argument for the edge
+  lengths used when finding shortest paths. Since version 1.0, its `weights`
+  argument specifies connection strengths, not lengths. (#837)
+
 ### Changed
 
 - Dropped support for Python 3.9 and 3.10 as they have reached their end of
@@ -118,6 +122,10 @@
 
 - Fixed memory corruption in the iterators returned by `Graph.bfsiter()` and
   `Graph.dfsiter()` when vertices were added to the graph during iteration.
+
+- When a directed graph was clustered using `Graph.community_edge_betweenness()`
+  with `directed=False`, the `modularity` of the result was the directed
+  modularity, not the undirected one that was maximized.
 
 ### Removed
 
