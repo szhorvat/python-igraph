@@ -150,8 +150,8 @@ you might want to change the size and color of the vertices::
    >>> ig.plot(g, target=ax)
    >>> artist = ax.get_children()[0] # This is a GraphArtist
    >>> dots = artist.get_vertices()
-   >>> dot.set_facecolors(['tomato'] * g.vcount())
-   >>> dot.set_sizes(dot.get_sizes() * 2) # double the default radius
+   >>> dots.set_facecolors(['tomato'] * g.vcount())
+   >>> dots.set_sizes(dots.get_sizes() * 2)  # double the default radius
 
 That also helps as a workaround if you cannot figure out how to use the plotting options below: just use the defaults and
 then customize the appearance of your graph via standard `matplotlib`_ tools.
@@ -160,7 +160,7 @@ then customize the appearance of your graph via standard `matplotlib`_ tools.
    (ii) one artist for edges; (iii) one artist for vertices; (iv) one artist for **each** edge label; (v) one
    artist for **each** vertex label.
 
-To use `matplotlib_` as your default plotting backend, you can set:
+To use `matplotlib`_ as your default plotting backend, you can set:
 
 >>> ig.config['plotting.backend'] = 'matplotlib'
 
@@ -197,7 +197,7 @@ If igraph is missing a certain plotting feature and you cannot wait for us to in
 to a number of formats and use an external graph plotting tool. We support both conversion to file (e.g. DOT format used by
 `graphviz`_) and to popular graph libraries such as `networkx`_ and `graph-tool`_::
 
-   >>> dot = g.write('/myfolder/myfile.dot')
+   >>> g.write('myfile.dot')
    >>> n = g.to_networkx()
    >>> gt = g.to_graph_tool()
 

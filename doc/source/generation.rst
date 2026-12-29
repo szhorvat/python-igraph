@@ -132,7 +132,7 @@ Tree and star
 
 :meth:`Graph.Tree` can be used to generate regular trees, in which almost each vertex has the same number of children::
 
-    >>> g = Graph.Tree(n=7, n_children=2)
+    >>> g = Graph.Tree(n=7, children=2)
 
 creates a tree with seven vertices - of which four are leaves. The root (0) has two children (1 and 2), each of which has two children (the four leaves). Regular trees can be directed or undirected (default).
 
@@ -190,7 +190,7 @@ Stochastic graphs can be created according to several different models or games:
  - growing :meth:`Graph.Growing_Random`
  - establishment game :meth:`Graph.Establishment`
  - preference, the non-growing variant of establishment :meth:`Graph.Preference`
- - asymmetric preference :meth:`Graph.Asymmetric_Prefernce`
+ - asymmetric preference :meth:`Graph.Asymmetric_Preference`
  - recent degree :meth:`Graph.Recent_Degree`
  - k-regular (each node has degree k) :meth:`Graph.K_Regular`
  - non-growing graph with edge probabilities proportional to node fitnesses :meth:`Graph.Static_Fitness`

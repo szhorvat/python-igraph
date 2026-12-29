@@ -156,7 +156,7 @@ Generating graphs
 *Deterministic* generators produce the same graph every time you call the fuction, e.g.::
 
   >>> g = ig.Graph.Tree(127, 2)
-  >>> summary(g)
+  >>> ig.summary(g)
   IGRAPH U--- 127 126 --
 
 uses :meth:`Graph.Tree` to generate a regular tree graph with 127 vertices, each vertex
@@ -178,7 +178,7 @@ If you print the first 10 elements, you get::
 *Stochastic* generators produce a different graph each time, e.g. :meth:`Graph.GRG`::
 
   >>> g = ig.Graph.GRG(100, 0.2)
-  >>> summary(g)
+  >>> ig.summary(g)
   IGRAPH U---- 100 516 --
   + attr: x (v), y (v)
 
@@ -382,8 +382,9 @@ arguments. Positional arguments (the ones without an explicit name like
   anything that can be iterated over), it *must* return integers and these integers
   will be considered as indices into the current vertex set (which is *not* necessarily
   the whole graph). Only those vertices that match the given indices will be included
-  in the filtered vertex set. Floats, strings, invalid vertex IDs will silently be
-  ignored::
+  in the filtered vertex set. An index that is out of range raises a :exc:`ValueError`,
+  and an item that cannot be converted to an integer, such as a string, raises a
+  :exc:`TypeError`::
 
     >>> seq = graph.vs.select([2, 3, 7])
     >>> len(seq)
@@ -393,9 +394,10 @@ arguments. Positional arguments (the ones without an explicit name like
     >>> seq = seq.select([0, 2])         # filtering an existing vertex set
     >>> [v.index for v in seq]
     [2, 7]
-    >>> seq = graph.vs.select([2, 3, 7, "foo", 3.5])
-    >>> len(seq)
-    3
+    >>> graph.vs.select([2, 3, 70])
+    Traceback (most recent call last):
+      File "<stdin>", line 1, in <module>
+    ValueError: vertex index out of range
 
 - If the first positional argument is an integer, all remaining arguments are also
   expected to be integers and they are interpreted as indices into the current vertex
@@ -955,7 +957,7 @@ TIF (``.tif``)::
 If you are using the matplotlib backend, you can save your plot as usual::
 
   >>> fig, ax = plt.subplots()
-  >>> ig.plot(g, **visual_style)
+  >>> ig.plot(g, target=ax, **visual_style)
   >>> fig.savefig("social_network.pdf")
 
 Many file formats are supported by matplotlib.

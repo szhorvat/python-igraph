@@ -38,22 +38,22 @@ Edges also have ids from 0 to `m-1` and are counted by :meth:`Graph.ecount`::
 To get a sequence of vertices, use their ids and :attr:`Graph.vs`::
 
     >>> for v in g.vs:
-    >>>     print(v)
+    ...     print(v)
 
 Similarly for edges, use :attr:`Graph.es`::
 
     >>> for e in g.es:
-    >>>     print(e)
+    ...     print(e)
 
 You can index and slice vertices and edges like indexing and slicing a list::
 
-    >>> g.vs[:4]
-    >>> g.vs[0, 2, 4]
-    >>> g.es[3]
+    >>> g.vs[:3]
+    >>> g.vs[0, 2, 3]
+    >>> g.es[1]
 
 .. note:: The `vs` and `es` attributes are special sequences with their own useful methods. See the :doc:`api/index` for a full list.
 
-If you prefer a vanilla edge list, you can use :meth:`Graph.get_edge_list`.
+If you prefer a vanilla edge list, you can use :meth:`Graph.get_edgelist`.
 
 Incidence
 ++++++++++++++++++++++++++++++
@@ -75,7 +75,7 @@ The :meth:`Graph.incident` function fulfills the same purpose with a slightly di
 
     >>> edges = g.incident(0)
 
-To get the full adjacency/incidence list representation of the graph, use :meth:`Graph.get_adjlist`, :meth:`Graph.g.get_inclist()` or, for a bipartite graph, :meth:`Graph.get_biadjacency`.
+To get the full adjacency/incidence list representation of the graph, use :meth:`Graph.get_adjlist`, :meth:`Graph.get_inclist` or, for a bipartite graph, :meth:`Graph.get_biadjacency`.
 
 Neighborhood
 ++++++++++++
@@ -126,7 +126,7 @@ To add edges, use :meth:`Graph.add_edge` and :meth:`Graph.add_edges`::
 
 To remove edges, use :meth:`Graph.delete_edges`::
 
-    >>> g.delete_edges([0, 5]) # remove by edge id
+    >>> g.delete_edges([0, 2])  # remove by edge id
 
 You can also remove edges between source and target nodes.
 
@@ -143,7 +143,7 @@ To compute the union of the graphs (nodes/edges in either are kept)::
 
 Similarly for the intersection (nodes/edges present in all are kept)::
 
-    >>> gu = ig.intersection([g, g2, g3])
+    >>> gi = ig.intersection([g, g2, g3])
 
 These two operations preserve attributes and can be performed with a few variations. The most important one is that vertices can be matched across the graphs by id (number) or by name.
 
@@ -158,7 +158,7 @@ These and other operations are also available as methods of the :class:`Graph` c
 and even as numerical operators::
 
     >>> g |= g2
-    >>> g_intersection = g and g2
+    >>> g_intersection = g & g2
 
 Topological sorting
 +++++++++++++++++++
@@ -173,13 +173,13 @@ Graph traversal
 
 A common operation is traversing the graph. |igraph| currently exposes breadth-first search (BFS) via :meth:`Graph.bfs` and :meth:`Graph.bfsiter`::
 
-    >>> [vertices, layers, parents] = g.bfs()
-    >>> it = g.bfsiter()  # Lazy version
+    >>> vertices, layers, parents = g.bfs(0)
+    >>> it = g.bfsiter(0)  # Lazy version
 
 Depth-first search has a similar infrastructure via :meth:`Graph.dfs` and :meth:`Graph.dfsiter`::
 
-    >>> [vertices, parents] = g.dfs()
-    >>> it = g.dfsiter()  # Lazy version
+    >>> vertices, parents = g.dfs(0)
+    >>> it = g.dfsiter(0)  # Lazy version
 
 To perform a random walk from a certain vertex, use :meth:`Graph.random_walk`::
 
@@ -368,7 +368,7 @@ To return a directed/undirected copy of the graph, use :meth:`Graph.as_directed`
 
 To permute the order of vertices, you can use :meth:`Graph.permute_vertices`::
 
-    >>> g = ig.Tree(6, 2)
+    >>> g = ig.Graph.Tree(6, 2)
     >>> g_perm = g.permute_vertices([1, 0, 2, 3, 4, 5])
 
 The canonical permutation can be obtained via :meth:`Graph.canonical_permutation`, which can then be directly passed to the function above.
