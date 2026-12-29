@@ -21,7 +21,7 @@ To get a summary representation of the graph, use :meth:`Graph.summary`. For ins
 will provide a fairly detailed description.
 
 To copy a graph, use :meth:`Graph.copy`. This is a "shallow" copy: any mutable objects in the attributes are not copied (they would refer to the same instance).
-If you want to copy a graph including all its attributes, use Python's `deepcopy` module.
+If you want to copy a graph including all its attributes, use :func:`copy.deepcopy` from Python's standard library.
 
 Vertices and edges
 ++++++++++++++++++
@@ -189,16 +189,16 @@ Pathfinding and cuts
 ++++++++++++++++++++
 Several pathfinding algorithms are available:
 
-- :meth:`Graph.shortest_paths` or :meth:`Graph.get_shortest_paths`
+- :meth:`Graph.distances` (only the lengths of shortest paths) or :meth:`Graph.get_shortest_paths`
 - :meth:`Graph.get_all_shortest_paths`
 - :meth:`Graph.get_all_simple_paths`
 - :meth:`Graph.spanning_tree` finds a minimum spanning tree
 
 As well as functions related to cuts and paths:
 
-- :meth:`Graph.mincut` calculates the minimum cut between the source and target vertices
-- :meth:`Graph.st_mincut` - as previous one, but returns a simpler data structure
-- :meth:`Graph.mincut_value` - as previous one, but returns only the value
+- :meth:`Graph.mincut` calculates the minimum cut between the source and target vertices, or the minimum cut of the entire graph if these are not given
+- :meth:`Graph.st_mincut` - as previous one, but the source and target vertices must be given
+- :meth:`Graph.mincut_value` - as :meth:`Graph.mincut`, but returns only the value
 - :meth:`Graph.all_st_cuts`
 - :meth:`Graph.all_st_mincuts`
 - :meth:`Graph.edge_connectivity` or :meth:`Graph.edge_disjoint_paths` or :meth:`Graph.adhesion`
@@ -269,7 +269,7 @@ Other complex measures are:
 - :meth:`Graph.dyad_census`
 - :meth:`Graph.triad_census`
 - :meth:`Graph.reciprocity` (directed graphs)
-- :meth:`Graph.isoclass` (only 3 or 4 vertices)
+- :meth:`Graph.isoclass` (only 3 or 4 vertices in directed graphs and 3 to 6 vertices in undirected graphs)
 - :meth:`Graph.biconnected_components` aka :meth:`Graph.blocks`
 
 Boolean properties:
@@ -290,7 +290,6 @@ A spectrum of vertex-level properties can be computed. Similarity measures inclu
 - :meth:`Graph.similarity_dice`
 - :meth:`Graph.similarity_jaccard`
 - :meth:`Graph.similarity_inverse_log_weighted`
-- :meth:`Graph.diversity`
 
 Structural:
 
@@ -302,6 +301,7 @@ Structural:
 - :meth:`Graph.constraint`
 - :meth:`Graph.cocitation`
 - :meth:`Graph.coreness` (aka :meth:`Graph.shell_index`)
+- :meth:`Graph.diversity`
 - :meth:`Graph.eccentricity`
 - :meth:`Graph.eigenvector_centrality`
 - :meth:`Graph.harmonic_centrality`
@@ -345,6 +345,7 @@ Clustering
 - :meth:`Graph.cohesive_blocks`
 - :meth:`Graph.community_edge_betweenness`
 - :meth:`Graph.community_fastgreedy`
+- :meth:`Graph.community_fluid_communities`
 - :meth:`Graph.community_infomap`
 - :meth:`Graph.community_label_propagation`
 - :meth:`Graph.community_leading_eigenvector`
@@ -352,6 +353,7 @@ Clustering
 - :meth:`Graph.community_multilevel` (a version of Louvain)
 - :meth:`Graph.community_optimal_modularity` (exact solution, < 100 vertices)
 - :meth:`Graph.community_spinglass`
+- :meth:`Graph.community_voronoi`
 - :meth:`Graph.community_walktrap`
 
 Simplification, permutations and rewiring
@@ -360,9 +362,10 @@ To check is a graph is simple, you can use :meth:`Graph.is_simple`::
 
     >>> g.is_simple()
 
-To simplify a graph (remove multiedges and loops), use :meth:`Graph.simplify`::
+To simplify a graph (remove multiedges and loops), use :meth:`Graph.simplify`. This changes the graph in place, so make a copy first if you want to keep the original::
 
-    >>> g_simple = g.simplify()
+    >>> g_simple = g.copy()
+    >>> g_simple.simplify()
 
 To return a directed/undirected copy of the graph, use :meth:`Graph.as_directed` and :meth:`Graph.as_undirected`, respectively.
 
@@ -373,9 +376,9 @@ To permute the order of vertices, you can use :meth:`Graph.permute_vertices`::
 
 The canonical permutation can be obtained via :meth:`Graph.canonical_permutation`, which can then be directly passed to the function above.
 
-To rewire the graph at random, there are:
+To rewire the graph at random, there are the following methods, both of which change the graph in place:
 
-- :meth:`Graph.rewire` - preserves the degree distribution
+- :meth:`Graph.rewire` - preserves the degree of each vertex
 - :meth:`Graph.rewire_edges` - fixed rewiring probability for each endpoint
 
 Line graph
@@ -391,7 +394,9 @@ In this case, the line graph has two vertices, representing the two edges of the
 Composition and subgraphs
 +++++++++++++++++++++++++
 
-The function :meth:`Graph.decompose` decomposes the graph into subgraphs. Vice versa, the function :meth:`Graph.compose` returns the composition of two graphs.
+The function :meth:`Graph.decompose` decomposes the graph into its connected components, returning each of them as a separate graph.
+
+The function :meth:`Graph.compose` returns the composition of two graphs. This is not the inverse of :meth:`Graph.decompose`: the composition contains an edge `(i, j)` if there is a vertex `k` such that the first graph has an edge `(i, k)` and the second graph has an edge `(k, j)`.
 
 To compute the subgraph spannes by some vertices/edges, use :meth:`Graph.subgraph` (aka :meth:`Graph.induced_subgraph`) and :meth:`Graph.subgraph_edges`::
 
@@ -426,17 +431,17 @@ Morphisms
 Flow
 ++++
 
-Flow is a characteristic of directed graphs. The following functions are available:
+Flows can be computed in both directed and undirected graphs. The following functions are available:
 
 - :meth:`Graph.maxflow` between two nodes
 - :meth:`Graph.maxflow_value` - similar to the previous one, but only the value is returned
-- :meth:`Graph.gomory_hu_tree`
+- :meth:`Graph.gomory_hu_tree` (undirected graphs only)
 
 Flow and cuts are closely related, therefore you might find the following functions useful as well:
 
-- :meth:`Graph.mincut` calculates the minimum cut between the source and target vertices
-- :meth:`Graph.st_mincut` - as previous one, but returns a simpler data structure
-- :meth:`Graph.mincut_value` - as previous one, but returns only the value
+- :meth:`Graph.mincut` calculates the minimum cut between the source and target vertices, or the minimum cut of the entire graph if these are not given
+- :meth:`Graph.st_mincut` - as previous one, but the source and target vertices must be given
+- :meth:`Graph.mincut_value` - as :meth:`Graph.mincut`, but returns only the value
 - :meth:`Graph.all_st_cuts`
 - :meth:`Graph.all_st_mincuts`
 - :meth:`Graph.edge_connectivity` or :meth:`Graph.edge_disjoint_paths` or :meth:`Graph.adhesion`

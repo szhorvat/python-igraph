@@ -14,7 +14,7 @@ It is recommended to install a binary package that includes both C core and Pyth
 
 PyPI
 ----
-PyPI has installers for Windows, Linux, and macOS. We aim to provide binary packages for the three latest minor versions of Python 3.x.
+PyPI has installers for Windows, Linux, and macOS. The binary packages support Python 3.11 and later.
 
 To install the Python interface of |igraph| globally, use the following command
 (you might need administrator/root privileges)::
@@ -104,7 +104,7 @@ First, obtain the bleeding-edge source code from Github::
 
   $ git clone https://github.com/igraph/python-igraph.git
 
-or download a recent `release from PyPI <https://pypi.org/project/python-igraph/#files>`_ or from the
+or download a recent `release from PyPI <https://pypi.org/project/igraph/#files>`_ or from the
 `Github releases page <https://github.com/igraph/python-igraph/releases/>`_. Decompress the archive if
 needed.
 
@@ -178,9 +178,9 @@ To check if Cairo is installed correctly on your system, run the following examp
 
   >>> import igraph as ig
   >>> g = ig.Graph.Famous("petersen")
-  >>> ig.plot(g)
+  >>> ig.plot(g, target="petersen.png")
 
-If PyCairo was successfully installed, this will display a Petersen graph.
+If PyCairo was successfully installed, this will save an image of the Petersen graph to ``petersen.png``.
 
 **2. Switch to matplotlib**: You can :doc:`configure <configuration>` |igraph| to use matplotlib
 instead of Cairo. First, install it::

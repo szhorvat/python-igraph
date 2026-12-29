@@ -100,10 +100,15 @@ and any additional column indicates edge attributes. You can generate a graph vi
 
     >>> g = Graph.DataFrame(edges, directed=False)
 
-It is possible to set vertex attributes at the same time via a separate DataFrame. The first column is assumed to contain all
-vertex ids (including any vertices without edges) and any additional columns are vertex attributes::
+It is possible to set vertex attributes at the same time via a separate DataFrame. Its index must contain all vertex ids from 0
+upwards (including any vertices without edges) and its columns are vertex attributes::
 
     >>> g = Graph.DataFrame(edges, directed=False, vertices=vertices)
+
+If the edges are given with vertex names instead of ids, use `use_vids=False`. In this case, the first column of the vertex
+DataFrame must contain the vertex names::
+
+    >>> g = Graph.DataFrame(edges, directed=False, vertices=vertices, use_vids=False)
 
 From a formula
 ++++++++++++++
@@ -125,7 +130,7 @@ where `n` is the number of nodes. You can specify directedness and whether self-
 
     >>> g = Graph.Full(n=3, directed=True, loops=True)
 
-A similar method, :meth:`Graph.Full_Bipartite`, generates a complete bipartite graph. Finally, the metho :meth:`Graph.Full_Citation` created the full citation graph, in which a vertex with index `i` has a directed edge to all vertices with index strictly smaller than `i`.
+A similar method, :meth:`Graph.Full_Bipartite`, generates a complete bipartite graph. Finally, the method :meth:`Graph.Full_Citation` creates the full citation graph, in which a vertex with index `i` has an edge to all vertices with index strictly smaller than `i`. Use `directed=True` to make these edges directed; without it, the result is simply an undirected complete graph.
 
 Tree and star
 +++++++++++++

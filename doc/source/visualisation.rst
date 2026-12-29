@@ -95,20 +95,20 @@ Graph plotting
 Once the layout of a graph has been computed, |igraph| can assist with the plotting itself. Plotting happens within a single
 function, `igraph.plot`.
 
-Plotting with the default image viewer
-++++++++++++++++++++++++++++++++++++++
+Plotting without a target
++++++++++++++++++++++++++
 
-A naked call to `igraph.plot` generates a temporary file and opens it with the default image viewer::
+A naked call to `igraph.plot` creates a plot using the `Cairo`_ library and returns it as an object::
 
    >>> ig.plot(g)
 
-(see below if you are using this in a `Jupyter`_ notebook). This uses the `Cairo`_ library behind the scenes.
+In a `Jupyter`_ notebook, the plot is shown inline (see below). In other environments, no window is opened. To see the plot,
+save it to a file or use `matplotlib`_, as described in the next sections.
 
 Saving a plot to a file
 +++++++++++++++++++++++
 
-A call to `igraph.plot` with a `target` argument stores the graph image in the specified file and does *not*
-open it automatically. Based on the filename extension, any of the following output formats can be chosen:
+A call to `igraph.plot` with a file name as the `target` argument stores the graph image in the specified file. Based on the filename extension, any of the following output formats can be chosen:
 PNG, PDF, SVG and PostScript::
 
    >>> ig.plot(g, target='myfile.pdf')
@@ -168,7 +168,8 @@ Then you don't have to specify an `Axes` anymore:
 
 >>> ig.plot(g)
 
-will automatically make a new `Axes` for you and return it.
+will automatically use the current `Axes`, or make a new one if there is none. The returned object is the `GraphArtist` that
+was added to the `Axes`. Outside of a notebook, call `plt.show()` to display the figure.
 
 
 Plotting graphs in Jupyter notebooks
@@ -181,8 +182,7 @@ For instance, to get a compact plot (using the Cairo backend only)::
 
    >>> ig.plot(g, bbox=(0, 0, 100, 100))
 
-These inline plots can be either in PNG or SVG format. There is currently an open bug that makes SVG fail if more than one graph
-per notebook is plotted: we are working on a fix for that. In the meanwhile, you can use PNG representation.
+The inline plots of the Cairo backend are in SVG format.
 
 If you want to use the `matplotlib`_ engine in a Jupyter notebook, you can use the recipe above. First create an axes, then
 tell `igraph.plot` about it via the `target` argument::
@@ -217,7 +217,8 @@ It is also possible to use the name of the layout algorithm directly::
    >>> ig.plot(g, layout="kamada_kawai")
 
 If the layout is left unspecified, igraph uses the dedicated `layout_auto()` function, which chooses between one of several
-possible layouts based on the number of vertices and edges.
+possible layouts based on the number of vertices and on whether the graph is connected. If the graph has a `layout` attribute, or
+its vertices have `x` and `y` attributes, these are used instead.
 
 You can also specify vertex and edge color, size, and labels - and more - via additional arguments, e.g.::
 

@@ -19,8 +19,7 @@ Starting |igraph|
 The most common way to use |igraph| is as a named import within a Python environment (e.g. a bare Python shell, an `IPython`_ shell, a `Jupyter`_ notebook or JupyterLab instance, `Google Colab <https://colab.research.google.com/>`_, or an `IDE <https://www.spyder-ide.org/>`_)::
 
   $ python
-  Python 3.9.6 (default, Jun 29 2021, 05:25:02)
-  [Clang 12.0.5 (clang-1205.0.22.9)] on darwin
+  Python 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ] on linux
   Type "help", "copyright", "credits" or "license" for more information.
   >>> import igraph as ig
 
@@ -28,7 +27,7 @@ To call functions, you need to prefix them with ``ig`` (or whatever name you cho
 
   >>> import igraph as ig
   >>> print(ig.__version__)
-  0.9.8
+  1.0.0
 
 .. note::
    It is possible to use *star imports* for |igraph|::
@@ -41,8 +40,8 @@ There is a second way to start |igraph|, which is to call the script :command:`i
 
   $ igraph
   No configuration file, using defaults
-  igraph 0.9.6 running inside Python 3.9.6 (default, Jun 29 2021, 05:25:02)
-  Type "copyright", "credits" or "license" for more information.
+  igraph 1.0.0 running inside Python 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ] on linux
+  Type "help", "copyright", "credits" or "license" for more information.
   >>>
 
 .. note::
@@ -113,13 +112,13 @@ If you try to add edges to vertices with invalid IDs (i.e., you try to add an ed
   >>> g.add_edges([(5, 4)])
   Traceback (most recent call last):
     File "<stdin>", line 1, in <module>
-    File "/usr/lib/python3.10/site-packages/igraph/__init__.py", line 376, in add_edges
-      res = GraphBase.add_edges(self, es)
-  igraph._igraph.InternalError: Error at src/graph/type_indexededgelist.c:270: cannot add edges. -- Invalid vertex id
+    File "/usr/lib/python3.13/site-packages/igraph/basic.py", line 42, in _add_edges
+      res = GraphBase.add_edges(graph, es)
+  igraph._igraph.InternalError: Error at src/graph/type_indexededgelist.c:285: Out-of-range vertex IDs when adding edges. -- Invalid vertex ID
 
-The message tries to explain what went wrong (``cannot add edges. -- Invalid
-vertex id``) along with the corresponding line in the source code where the error
-occurred.
+The message tries to explain what went wrong (``Out-of-range vertex IDs when adding
+edges. -- Invalid vertex ID``) along with the corresponding line in the source code
+where the error occurred.
 
 .. note::
    The whole traceback, including info on the source code, is useful when
@@ -134,14 +133,15 @@ Let us add some more vertices and edges to our graph::
   >>> g.add_vertices(3)
   >>> g.add_edges([(2, 3), (3, 4), (4, 5), (5, 3)])
   >>> print(g)
-  IGRAPH U---- 6 7 --
+  IGRAPH U--- 6 7 --
   + edges:
   0--1 1--2 0--2 2--3 3--4 4--5 3--5
 
 We now have an undirected graph with 6 vertices and 7 edges. Vertex and edge IDs are
-always *continuous*, so if you delete a vertex all subsequent vertices will be renumbered.
-When a vertex is renumbered, edges are **not** renumbered, but their source and target
-vertices will. Use :meth:`Graph.delete_vertices` and :meth:`Graph.delete_edges` to perform
+always *continuous*, so if you delete a vertex, all subsequent vertices will be renumbered,
+and the source and target vertices of the edges are updated accordingly. Deleting a vertex
+also deletes its incident edges. Whenever edges are deleted, the remaining edges may be
+renumbered as well. Use :meth:`Graph.delete_vertices` and :meth:`Graph.delete_edges` to perform
 these operations. For instance, to delete the edge connecting vertices ``2-3``, get its
 ID and then delete it::
 
@@ -179,7 +179,7 @@ If you print the first 10 elements, you get::
 
   >>> g = ig.Graph.GRG(100, 0.2)
   >>> ig.summary(g)
-  IGRAPH U---- 100 516 --
+  IGRAPH U--- 100 516 --
   + attr: x (v), y (v)
 
 .. note:: ``+ attr`` shows attributes for vertices (v) and edges (e), in this case two
@@ -220,8 +220,10 @@ Each vertex represents a person, so we want to store names, ages and genders::
 
 :attr:`Graph.vs` and :attr:`Graph.es` are the standard way to obtain a sequence of all
 vertices and edges, respectively. Just like a Python dictionary, we can set each property
-using square brackets. The value must be a list with the same length as the vertices (for
-:attr:`Graph.vs`) or edges (for :attr:`Graph.es`). This assigns an attribute to *all* vertices/edges at once.
+using square brackets. The value is usually a list with one item for each vertex (for
+:attr:`Graph.vs`) or edge (for :attr:`Graph.es`). This assigns an attribute to *all* vertices/edges at once.
+A shorter list is reused from its beginning until every vertex or edge has a value, and a single
+string or number is assigned to all of them.
 
 To assign or modify an attribute for a single vertex/edge, you can use indexing::
 
@@ -257,7 +259,8 @@ To delete attributes, use the Python keyword ``del``, e.g.::
 
 .. warning::
    Attributes can be arbitrary Python objects, but if you are saving graphs to a
-   file, only string and numeric attributes will be kept. See the :mod:`pickle` module in
+   file, at most the string, numeric and Boolean attributes will be kept, depending on the
+   file format. See the :mod:`pickle` module in
    the standard Python library if you are looking for a way to save other attribute types.
    You can either pickle your attributes individually, store them as strings and save them,
    or you can pickle the whole :class:`Graph` if you know that you want to load the graph
@@ -275,7 +278,8 @@ this section will only introduce a few of them for illustrative purposes.
 We will work on the small social network we built in the previous section.
 
 Probably the simplest property one can think of is the :dfn:`vertex degree`. The
-degree of a vertex equals the number of edges adjacent to it. In case of directed
+degree of a vertex equals the number of edges incident to it, with self-loops counted
+twice. In case of directed
 networks, we can also define :dfn:`in-degree` (the number of edges pointing towards
 the vertex) and :dfn:`out-degree` (the number of edges originating from the vertex).
 |igraph| is able to calculate all of them using a simple syntax::
@@ -307,7 +311,7 @@ restrict them to exactly the vertices or edges you want.
   or edges instead of the whole graph, as it would take the same time anyway. In this
   case, the methods won't accept vertex or edge IDs, but you can still restrict the
   resulting list later using standard list indexing and slicing operators. One such
-  example is eigenvector centrality (:meth:`Graph.evcent()`).
+  example is eigenvector centrality (:meth:`Graph.eigenvector_centrality()`).
 
 Besides degree, |igraph| includes built-in routines to calculate many other centrality
 properties, including vertex and edge betweenness
@@ -316,7 +320,7 @@ properties, including vertex and edge betweenness
 (:meth:`Graph.pagerank`) just to name a few. Here we just illustrate edge betweenness::
 
   >>> g.edge_betweenness()
-  [6.0, 6.0, 4.0, 2.0, 4.0, 3.0, 4.0, 3.0. 4.0]
+  [6.0, 6.0, 4.0, 2.0, 4.0, 3.0, 4.0, 3.0, 4.0]
 
 Now we can also figure out which connections have the highest betweenness centrality
 with some Python magic::
@@ -334,7 +338,7 @@ interest::
   >>> g.vs.degree()
   [3, 1, 4, 3, 2, 3, 2]
   >>> g.es.edge_betweenness()
-  [6.0, 6.0, 4.0, 2.0, 4.0, 3.0, 4.0, 3.0. 4.0]
+  [6.0, 6.0, 4.0, 2.0, 4.0, 3.0, 4.0, 3.0, 4.0]
   >>> g.vs[2].degree()
   4
 
@@ -477,6 +481,9 @@ There are also a few special structural properties for selecting edges:
 
     >>> g.es.select(_source=2)
 
+  In undirected graphs, edges have no designated source or target, so this selects all
+  the edges incident to Claire.
+
 - Using ``_target`` or ``_to`` filters based on the target vertices. This is different
   from ``_source`` and ``_from`` if the graph is directed.
 
@@ -515,7 +522,7 @@ do this::
 
   >>> claire = g.vs.find(name="Claire")
   >>> type(claire)
-  igraph.Vertex
+  <class 'igraph.Vertex'>
   >>> claire.index
   2
 
@@ -524,7 +531,7 @@ Looking up an unknown name will yield an exception::
   >>> g.vs.find(name="Joe")
   Traceback (most recent call last):
     File "<stdin>", line 1, in <module>
-  ValueError: no such vertex
+  ValueError: no such vertex: 'Joe'
 
 Looking up vertices by names
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -555,21 +562,19 @@ you look them up by names, the other one will be available only by its index.
 Treating a graph as an adjacency matrix
 =======================================
 
-Adjacency matrix is another way to form a graph. In adjacency matrix, rows and columns are labeled by graph vertices: the elements of the matrix indicate whether the vertices *i* and *j* have a common edge (*i, j*).
+An adjacency matrix is another way to represent a graph. The rows and columns of the matrix are labeled by graph vertices, and the element in row *i* and column *j* is the number of edges from vertex *i* to vertex *j*.
 The adjacency matrix for the example graph is
 
 ::
 
-  >>> g.get_adjacency()
-  Matrix([
-    [0, 1, 1, 0, 0, 1, 0],
-    [1, 0, 0, 0, 0, 0, 0],
-    [1, 0, 0, 1, 1, 1, 0],
-    [0, 0, 1, 0, 1, 0, 1],
-    [0, 0, 1, 1, 0, 0, 0],
-    [1, 0, 1, 0, 0, 0, 1],
-    [0, 0, 0, 1, 0, 1, 0]
-  ])
+  >>> print(g.get_adjacency())
+  [[0, 1, 1, 0, 0, 1, 0]
+   [1, 0, 0, 0, 0, 0, 0]
+   [1, 0, 0, 1, 1, 1, 0]
+   [0, 0, 1, 0, 1, 0, 1]
+   [0, 0, 1, 1, 0, 0, 0]
+   [1, 0, 1, 0, 0, 0, 1]
+   [0, 0, 0, 1, 0, 1, 0]]
 
 For example, Claire (``[1, 0, 0, 1, 1, 1, 0]``) is directly connected to Alice (who has vertex index 0), Dennis (index 3),
 Esther (index 4), and Frank (index 5), but not to Bob (index 1) nor George (index 6).
@@ -589,9 +594,8 @@ the screen or to a PDF, PNG or SVG file using the `Cairo library <https://www.ca
 
 .. important::
    To follow the examples of this subsection, you need the Python bindings of the
-   Cairo library or matplotlib (depending on what backend is selected). The previous
-   chapter (:ref:`installing-igraph`) tells you more about how to install Cairo's Python
-   bindings.
+   Cairo library or matplotlib (depending on what backend is selected). See
+   :ref:`installing-igraph` for more about how to install Cairo's Python bindings.
 
 Layout algorithms
 ^^^^^^^^^^^^^^^^^
@@ -679,9 +683,12 @@ layout algorithm as follows::
   >>> layout = g.layout("kk")
   >>> ig.plot(g, layout=layout)
 
-This should open an external image viewer showing a visual representation of the network,
-something like the one on the following figure (although the exact placement of
-nodes may be different on your machine since the layout is not deterministic):
+In a `Jupyter`_ notebook, this shows a visual representation of the network, something like
+the one on the following figure (although the exact placement of vertices may be different
+in your version of |igraph|). In other environments, :func:`~drawing.plot` does not open a
+window when the Cairo backend is used. Save the plot to a file instead by specifying a file
+name, e.g. ``ig.plot(g, "social_network.png", layout=layout)``, or use the matplotlib
+backend as shown below:
 
 .. figure:: figures/tutorial_social_network_1.png
    :alt: The visual representation of our social network (Cairo backend)
@@ -695,6 +702,7 @@ If you prefer to use `matplotlib`_ as a plotting engine, create an axes and use 
   >>> import matplotlib.pyplot as plt
   >>> fig, ax = plt.subplots()
   >>> ig.plot(g, layout=layout, target=ax)
+  >>> plt.show()
 
 .. figure:: figures/tutorial_social_network_1_mpl.png
    :alt: The visual representation of our social network (matplotlib backend)
@@ -793,7 +801,9 @@ Attribute name  Keyword argument       Purpose
 ``label_color`` ``vertex_label_color`` Color of the vertex label
 --------------- ---------------------- ------------------------------------------
 ``label_dist``  ``vertex_label_dist``  Distance of the vertex label from the
-                                       vertex itself, relative to the vertex size
+                                       center of the vertex, relative to half of
+                                       the vertex size: 0 is the center of the
+                                       vertex, 1 is its boundary.
 --------------- ---------------------- ------------------------------------------
 ``label_size``  ``vertex_label_size``  Font size of the vertex label
 --------------- ---------------------- ------------------------------------------
@@ -806,7 +816,8 @@ Attribute name  Keyword argument       Purpose
                                        ``hidden``, ``triangle-up``,
                                        ``triangle-down``.
                                        Several aliases are also accepted, see
-                                       :data:`drawing.known_shapes`.
+                                       ``known_shapes`` in
+                                       :class:`drawing.shapes.ShapeDrawerDirectory`.
 --------------- ---------------------- ------------------------------------------
 ``size``        ``vertex_size``        Size of the vertex in pixels
 =============== ====================== ==========================================
@@ -824,6 +835,9 @@ Attribute name  Keyword argument       Purpose
                                        correspond to edges curved in CCW
                                        direction, negative numbers correspond to
                                        edges curved in clockwise (CW) direction.
+                                       The matplotlib backend draws the curves
+                                       the other way round, unless its y axis is
+                                       inverted.
                                        Zero represents straight edges. ``True``
                                        is interpreted as 0.5, ``False`` is
                                        interpreted as zero. This is useful to
@@ -834,11 +848,16 @@ Attribute name  Keyword argument       Purpose
 ``font``        ``edge_font``          Font family of the edge
 --------------- ---------------------- ------------------------------------------
 ``arrow_size``  ``edge_arrow_size``    Size (length) of the arrowhead on the edge
-                                       if the graph is directed, relative to 15
-                                       pixels.
+                                       if the graph is directed. Relative to 15
+                                       pixels in the Cairo backend (default: 1),
+                                       but an absolute size in the matplotlib
+                                       backend (default: 15).
 --------------- ---------------------- ------------------------------------------
 ``arrow_width`` ``edge_arrow_width``   Width of the arrowhead on the edge if the
-                                       graph is directed, relative to 10 pixels.
+                                       graph is directed. Relative to 10 pixels
+                                       in the Cairo backend (default: 1), but an
+                                       absolute size in the matplotlib backend
+                                       (default: 15).
 --------------- ---------------------- ------------------------------------------
 ``loop_size``   ``edge_loop_size``     Size of self-loops. It can be set as a
                                        negative number, in which case it scales
@@ -889,10 +908,9 @@ Keyword argument Purpose
                  layout algorithm automatically based on the size and
                  connectedness of the graph.
 ---------------- ----------------------------------------------------------------
-``margin``       The top, right, bottom and left margins of the plot in pixels.
-                 This argument must be a list or tuple and its elements will be
-                 re-used if you specify a list or tuple with less than four
-                 elements. Ignored for the Matplotlib backend.
+``margin``       The margin of the plot in pixels. This argument must be a single
+                 number, which is used for all four sides. The default is 20.
+                 Ignored for the Matplotlib backend.
 ================ ================================================================
 
 Specifying colors in plots
@@ -947,10 +965,8 @@ Saving plots
 function to save the plot into a file instead of showing it on a screen. This can
 be done simply by passing the target filename as an additional argument after the
 graph itself. The preferred format is inferred from the extension. |igraph| can
-save to anything that is supported by Cairo, including SVG, PDF and PNG files.
-SVG or PDF files can then later be converted to PostScript (``.ps``) or Encapsulated
-PostScript (``.eps``) format if you prefer that, while PNG files can be converted to
-TIF (``.tif``)::
+save PNG, PDF, SVG and PostScript (``.ps``) files using Cairo. These can then later be
+converted to other formats, such as TIF (``.tif``), with external tools if you prefer that::
 
   >>> ig.plot(g, "social_network.pdf", **visual_style)
 
@@ -992,6 +1008,8 @@ Edge list        ``edgelist``, :meth:`Graph.Read_Edgelist`  :meth:`Graph.write_e
 ---------------- ------------- ---------------------------- -----------------------------
 GML              ``gml``       :meth:`Graph.Read_GML`       :meth:`Graph.write_gml`
 ---------------- ------------- ---------------------------- -----------------------------
+GraphDB          ``graphdb``   :meth:`Graph.Read_GraphDB`   not supported yet
+---------------- ------------- ---------------------------- -----------------------------
 GraphML          ``graphml``   :meth:`Graph.Read_GraphML`   :meth:`Graph.write_graphml`
 ---------------- ------------- ---------------------------- -----------------------------
 Gzipped GraphML  ``graphmlz``  :meth:`Graph.Read_GraphMLz`  :meth:`Graph.write_graphmlz`
@@ -1005,6 +1023,9 @@ Labeled edgelist ``ncol``      :meth:`Graph.Read_Ncol`      :meth:`Graph.write_n
                  ``net``
 ---------------- ------------- ---------------------------- -----------------------------
 Pickled graph    ``pickle``    :meth:`Graph.Read_Pickle`    :meth:`Graph.write_pickle`
+---------------- ------------- ---------------------------- -----------------------------
+Gzipped pickled  ``picklez``   :meth:`Graph.Read_Picklez`   :meth:`Graph.write_picklez`
+graph
 ================ ============= ============================ =============================
 
 .. _GraphViz: https://www.graphviz.org
@@ -1020,7 +1041,8 @@ the table above (make sure you use the appropriate path to the downloaded file):
 
   >>> karate = ig.Graph.Read_GraphML("zachary.graphml")
   >>> ig.summary(karate)
-  IGRAPH UNW- 34 78 -- Zachary's karate club network
+  IGRAPH U--- 34 78 --
+  + attr: id (v)
 
 If you want to convert the very same graph into, say, Pajek's format, you can do it
 with the Pajek writer method from the table above::
