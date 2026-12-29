@@ -305,6 +305,16 @@ class CommunityTests(unittest.TestCase):
             cl.modularity, g.modularity(cl.membership, weights="weight")
         )
 
+    def testEdgeBetweennessDirectedModularity(self):
+        g = Graph([(0, 1), (1, 2), (0, 2), (2, 3), (3, 4), (4, 5), (3, 5)], directed=True)
+        for directed in (True, False):
+            _, qs = GraphBase.community_edge_betweenness(g, directed=directed)
+            cl = g.community_edge_betweenness(directed=directed).as_clustering()
+            self.assertAlmostEqual(cl.modularity, max(qs))
+            self.assertAlmostEqual(
+                cl.modularity, g.modularity(cl.membership, directed=directed)
+            )
+
     def testEdgeBetweennessInvalidLengths(self):
         g = Graph.Ring(4)
         for lengths in ([1, 1, 1], [1, 1, 1, 0], [1, 1, 1, -1], [1, 1, 1, math.nan]):

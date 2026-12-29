@@ -303,7 +303,10 @@ def _community_edge_betweenness(
             clusters = 1
 
     return VertexDendrogram(
-        graph, merges, clusters, modularity_params={"weights": weights}
+        graph,
+        merges,
+        clusters,
+        modularity_params={"weights": weights, "directed": directed},
     )
 
 
