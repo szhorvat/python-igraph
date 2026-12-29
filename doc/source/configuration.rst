@@ -5,7 +5,7 @@
 =============
 Configuration
 =============
-|igraph| includes customization options that can be set via the :class:`configuration.Configuration` object and can be preserved via a configuration file. This file is stored at ``~/.igraphrc`` by default on Linux and macOS systems, and at ``C:\Users\username\.igraphrc`` on Windows systems.
+|igraph| includes customization options that can be set via the :class:`Configuration` object and can be preserved via a configuration file. This file is stored at ``~/.igraphrc`` by default on Linux and macOS systems, and at ``C:\Users\username\.igraphrc`` on Windows systems.
 
 To modify config options and store the result to file for future reuse:
 

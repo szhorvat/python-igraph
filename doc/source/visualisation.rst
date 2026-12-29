@@ -1,5 +1,7 @@
 .. include:: include/global.rst
 
+.. currentmodule:: igraph
+
 =======================
 Visualisation of graphs
 =======================
@@ -27,14 +29,14 @@ sense for specific kinds of graphs, such as trees.
 See below for a list of supported layouts. The resulting object is an instance of `igraph.layout.Layout` and has some
 useful properties:
 
-- :attr:`Layout.coords`: the coordinates of the vertices in the layout (each row is a vertex)
-- :attr:`Layout.dim`: the number of dimensions of the embedding (usually 2)
+- :attr:`Layout.coords <layout.Layout.coords>`: the coordinates of the vertices in the layout (each row is a vertex)
+- :attr:`Layout.dim <layout.Layout.dim>`: the number of dimensions of the embedding (usually 2)
 
 and methods:
 
-- :meth:`Layout.boundaries` the rectangle with the extreme coordinates of the layout
-- :meth:`Layout.bounding_box` the boundary, but as an `igraph.drawing.utils.BoundingBox` (see below)
-- :meth:`Layout.centroid` the coordinates of the centroid of the graph layout
+- :meth:`Layout.boundaries <layout.Layout.boundaries>` the rectangle with the extreme coordinates of the layout
+- :meth:`Layout.bounding_box <layout.Layout.bounding_box>` the boundary, but as an `igraph.drawing.utils.BoundingBox` (see below)
+- :meth:`Layout.centroid <layout.Layout.centroid>` the coordinates of the centroid of the graph layout
 
 Indexing and slicing can be performed and returns the coordinates of the requested vertices::
 
@@ -47,16 +49,16 @@ Indexing and slicing can be performed and returns the coordinates of the request
 
 It is possible to perform linear transformations to the layout:
 
-- :meth:`Layout.translate`
-- :meth:`Layout.center`
-- :meth:`Layout.scale`
-- :meth:`Layout.fit_into`
-- :meth:`Layout.rotate`
-- :meth:`Layout.mirror`
+- :meth:`Layout.translate <layout.Layout.translate>`
+- :meth:`Layout.center <layout.Layout.center>`
+- :meth:`Layout.scale <layout.Layout.scale>`
+- :meth:`Layout.fit_into <layout.Layout.fit_into>`
+- :meth:`Layout.rotate <layout.Layout.rotate>`
+- :meth:`Layout.mirror <layout.Layout.mirror>`
 
 as well as a generic nonlinear transformation via:
 
-- :meth:`Layout.transform`
+- :meth:`Layout.transform <layout.Layout.transform>`
 
 The following regular layouts are supported:
 

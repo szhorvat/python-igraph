@@ -243,7 +243,7 @@ To assign attributes to a subset of vertices or edges, you can use slicing::
 
   >>> g.es[:1]["is_formal"] = True
 
-The output of ``g.es[:1]`` is an instance of :class:`~seq.EdgeSeq`, whereas :class:`~seq.VertexSeq` is the equivalent class representing subsets of vertices.
+The output of ``g.es[:1]`` is an instance of :class:`EdgeSeq`, whereas :class:`VertexSeq` is the equivalent class representing subsets of vertices.
 
 To delete attributes, use the Python keyword ``del``, e.g.::
 
@@ -987,46 +987,43 @@ is no exception: it provides functions to read the most common graph formats and
 to save :class:`Graph` objects into files obeying these format specifications.
 The following table summarises the formats |igraph| can read or write:
 
-================ ============= ============================ =============================
-Format           Short name    Reader method                Writer method
-================ ============= ============================ =============================
-Adjacency list   ``lgl``       :meth:`Graph.Read_Lgl`       :meth:`Graph.write_lgl`
-(a.k.a. `LGL`_)
----------------- ------------- ---------------------------- -----------------------------
-Adjacency matrix ``adjacency`` :meth:`Graph.Read_Adjacency` :meth:`Graph.write_adjacency`
----------------- ------------- ---------------------------- -----------------------------
-DIMACS           ``dimacs``    :meth:`Graph.Read_DIMACS`    :meth:`Graph.write_dimacs`
----------------- ------------- ---------------------------- -----------------------------
-DL               ``dl``        :meth:`Graph.Read_DL`        not supported yet
----------------- ------------- ---------------------------- -----------------------------
-Edge list        ``edgelist``, :meth:`Graph.Read_Edgelist`  :meth:`Graph.write_edgelist`
-                 ``edges``,
-                 ``edge``
----------------- ------------- ---------------------------- -----------------------------
-`GraphViz`_      ``graphviz``, not supported yet            :meth:`Graph.write_dot`
-                 ``dot``
----------------- ------------- ---------------------------- -----------------------------
-GML              ``gml``       :meth:`Graph.Read_GML`       :meth:`Graph.write_gml`
----------------- ------------- ---------------------------- -----------------------------
-GraphDB          ``graphdb``   :meth:`Graph.Read_GraphDB`   not supported yet
----------------- ------------- ---------------------------- -----------------------------
-GraphML          ``graphml``   :meth:`Graph.Read_GraphML`   :meth:`Graph.write_graphml`
----------------- ------------- ---------------------------- -----------------------------
-Gzipped GraphML  ``graphmlz``  :meth:`Graph.Read_GraphMLz`  :meth:`Graph.write_graphmlz`
----------------- ------------- ---------------------------- -----------------------------
-LEDA             ``leda``      not supported yet            :meth:`Graph.write_leda`
----------------- ------------- ---------------------------- -----------------------------
-Labeled edgelist ``ncol``      :meth:`Graph.Read_Ncol`      :meth:`Graph.write_ncol`
-(a.k.a. `NCOL`_)
----------------- ------------- ---------------------------- -----------------------------
-`Pajek`_ format  ``pajek``,    :meth:`Graph.Read_Pajek`     :meth:`Graph.write_pajek`
-                 ``net``
----------------- ------------- ---------------------------- -----------------------------
-Pickled graph    ``pickle``    :meth:`Graph.Read_Pickle`    :meth:`Graph.write_pickle`
----------------- ------------- ---------------------------- -----------------------------
-Gzipped pickled  ``picklez``   :meth:`Graph.Read_Picklez`   :meth:`Graph.write_picklez`
-graph
-================ ============= ============================ =============================
+================================= ============= ============================ =============================
+Format                            Short name    Reader method                Writer method
+================================= ============= ============================ =============================
+Adjacency list (a.k.a. `LGL`_)    ``lgl``       :meth:`Graph.Read_Lgl`       :meth:`Graph.write_lgl`
+--------------------------------- ------------- ---------------------------- -----------------------------
+Adjacency matrix                  ``adjacency`` :meth:`Graph.Read_Adjacency` :meth:`Graph.write_adjacency`
+--------------------------------- ------------- ---------------------------- -----------------------------
+DIMACS                            ``dimacs``    :meth:`Graph.Read_DIMACS`    :meth:`Graph.write_dimacs`
+--------------------------------- ------------- ---------------------------- -----------------------------
+DL                                ``dl``        :meth:`Graph.Read_DL`        not supported yet
+--------------------------------- ------------- ---------------------------- -----------------------------
+Edge list                         ``edgelist``, :meth:`Graph.Read_Edgelist`  :meth:`Graph.write_edgelist`
+                                  ``edges``,
+                                  ``edge``
+--------------------------------- ------------- ---------------------------- -----------------------------
+`GraphViz`_                       ``graphviz``, not supported yet            :meth:`Graph.write_dot`
+                                  ``dot``
+--------------------------------- ------------- ---------------------------- -----------------------------
+GML                               ``gml``       :meth:`Graph.Read_GML`       :meth:`Graph.write_gml`
+--------------------------------- ------------- ---------------------------- -----------------------------
+GraphDB                           ``graphdb``   :meth:`Graph.Read_GraphDB`   not supported yet
+--------------------------------- ------------- ---------------------------- -----------------------------
+GraphML                           ``graphml``   :meth:`Graph.Read_GraphML`   :meth:`Graph.write_graphml`
+--------------------------------- ------------- ---------------------------- -----------------------------
+Gzipped GraphML                   ``graphmlz``  :meth:`Graph.Read_GraphMLz`  :meth:`Graph.write_graphmlz`
+--------------------------------- ------------- ---------------------------- -----------------------------
+LEDA                              ``leda``      not supported yet            :meth:`Graph.write_leda`
+--------------------------------- ------------- ---------------------------- -----------------------------
+Labeled edgelist (a.k.a. `NCOL`_) ``ncol``      :meth:`Graph.Read_Ncol`      :meth:`Graph.write_ncol`
+--------------------------------- ------------- ---------------------------- -----------------------------
+`Pajek`_ format                   ``pajek``,    :meth:`Graph.Read_Pajek`     :meth:`Graph.write_pajek`
+                                  ``net``
+--------------------------------- ------------- ---------------------------- -----------------------------
+Pickled graph                     ``pickle``    :meth:`Graph.Read_Pickle`    :meth:`Graph.write_pickle`
+--------------------------------- ------------- ---------------------------- -----------------------------
+Gzipped pickle                    ``picklez``   :meth:`Graph.Read_Picklez`   :meth:`Graph.write_picklez`
+================================= ============= ============================ =============================
 
 .. _GraphViz: https://www.graphviz.org
 .. _LGL: https://lgl.sourceforge.net/#FileFormat
