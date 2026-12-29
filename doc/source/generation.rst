@@ -17,10 +17,10 @@ To copy a graph, use :meth:`Graph.copy`::
 
     >>> g_new = g.copy()
 
-From nodes and edges
-++++++++++++++++++++
+From vertices and edges
++++++++++++++++++++++++
 
-Nodes are always numbered from 0 upwards. To create a generic graph with a specified number of nodes (e.g. 10) and a list of edges between them, you can use the generic constructor:
+Vertices are always numbered from 0 upwards. To create a generic graph with a specified number of vertices (e.g. 10) and a list of edges between them, you can use the generic constructor:
 
     >>> g = Graph(n=10, edges=[[0, 1], [2, 3]])
 
@@ -126,7 +126,7 @@ To create a complete graph, use :meth:`Graph.Full`::
 
     >>> g = Graph.Full(n=3)
 
-where `n` is the number of nodes. You can specify directedness and whether self-loops are included::
+where `n` is the number of vertices. You can specify directedness and whether self-loops are included::
 
     >>> g = Graph.Full(n=3, directed=True, loops=True)
 
@@ -165,9 +165,9 @@ The book ‘An Atlas of Graphs’ by Roland C. Read and Robin J. Wilson contains
 
 The graphs are listed:
 
- - in increasing order of number of nodes;
- - for a fixed number of nodes, in increasing order of the number of edges;
- - for fixed numbers of nodes and edges, in increasing order of the degree sequence, for example 111223 < 112222;
+ - in increasing order of number of vertices;
+ - for a fixed number of vertices, in increasing order of the number of edges;
+ - for fixed numbers of vertices and edges, in increasing order of the degree sequence, for example 111223 < 112222;
  - for fixed degree sequence, in increasing number of automorphisms.
 
 Famous graphs
@@ -197,8 +197,8 @@ Stochastic graphs can be created according to several different models or games:
  - preference, the non-growing variant of establishment :meth:`Graph.Preference`
  - asymmetric preference :meth:`Graph.Asymmetric_Preference`
  - recent degree :meth:`Graph.Recent_Degree`
- - k-regular (each node has degree k) :meth:`Graph.K_Regular`
- - non-growing graph with edge probabilities proportional to node fitnesses :meth:`Graph.Static_Fitness`
+ - k-regular (each vertex has degree k) :meth:`Graph.K_Regular`
+ - non-growing graph with edge probabilities proportional to vertex fitnesses :meth:`Graph.Static_Fitness`
  - non-growing graph with prescribed power-law degree distribution(s) :meth:`Graph.Static_Power_Law`
  - random graph with a given degree sequence :meth:`Graph.Degree_Sequence`
  - bipartite :meth:`Graph.Random_Bipartite`

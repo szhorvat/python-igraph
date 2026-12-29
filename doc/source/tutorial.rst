@@ -63,11 +63,11 @@ The simplest way to create a graph is the :class:`Graph` constructor. To make an
 
   >>> g = ig.Graph()
 
-To make a graph with 10 nodes (numbered ``0`` to ``9``) and two edges connecting nodes ``0-1`` and ``0-5``::
+To make a graph with 10 vertices (numbered ``0`` to ``9``) and two edges connecting vertices ``0-1`` and ``0-5``::
 
   >>> g = ig.Graph(n=10, edges=[[0, 1], [0, 5]])
 
-We can print the graph to get a summary of its nodes and edges::
+We can print the graph to get a summary of its vertices and edges::
 
   >>> print(g)
   IGRAPH U--- 10 2 --

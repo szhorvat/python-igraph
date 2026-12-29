@@ -6,7 +6,7 @@
 Graph analysis
 ==============
 
-|igraph| enables analysis of graphs/networks from simple operations such as adding and removing nodes to complex theoretical constructs such as community detection. Read the :doc:`api/index` for details on each function and class.
+|igraph| enables analysis of graphs/networks from simple operations such as adding and removing vertices to complex theoretical constructs such as community detection. Read the :doc:`api/index` for details on each function and class.
 
 The context for the following examples will be to import |igraph| (commonly as `ig`), have the :class:`Graph` class and to have one or more graphs available::
 
@@ -94,7 +94,7 @@ and to find the neighborhood size, there is :meth:`Graph.neighborhood_size`.
 
 Degrees
 +++++++
-To compute the degree, in-degree, or out-degree of a node, use :meth:`Vertex.degree`, :meth:`Vertex.indegree`, and :meth:`Vertex.outdegree`::
+To compute the degree, in-degree, or out-degree of a vertex, use :meth:`Vertex.degree`, :meth:`Vertex.indegree`, and :meth:`Vertex.outdegree`::
 
     >>> deg = g.vs[0].degree()
     >>> deg = g.degree(0)
@@ -106,14 +106,14 @@ To compute the max degree in a list of vertices, use :meth:`Graph.maxdegree`.
 Adding and removing vertices and edges
 ++++++++++++++++++++++++++++++++++++++
 
-To add nodes to a graph, use :meth:`Graph.add_vertex` and :meth:`Graph.add_vertices`::
+To add vertices to a graph, use :meth:`Graph.add_vertex` and :meth:`Graph.add_vertices`::
 
     >>> g.add_vertex()
     >>> g.add_vertices(5)
 
 This changes the graph `g` in place. You can specify the name of the vertices if you wish.
 
-To remove nodes, use :meth:`Graph.delete_vertices`::
+To remove vertices, use :meth:`Graph.delete_vertices`::
 
     >>> g.delete_vertices([1, 2])
 
@@ -128,7 +128,7 @@ To remove edges, use :meth:`Graph.delete_edges`::
 
     >>> g.delete_edges([0, 2])  # remove by edge id
 
-You can also remove edges between source and target nodes.
+You can also remove edges between source and target vertices.
 
 To contract vertices, use :meth:`Graph.contract_vertices`. Edges between contracted vertices will become loops.
 
@@ -137,11 +137,11 @@ Graph operators
 
 It is possible to compute the union, intersection, difference, and other set operations (operators) between graphs.
 
-To compute the union of the graphs (nodes/edges in either are kept)::
+To compute the union of the graphs (vertices/edges in either are kept)::
 
     >>> gu = ig.union([g, g2, g3])
 
-Similarly for the intersection (nodes/edges present in all are kept)::
+Similarly for the intersection (vertices/edges present in all are kept)::
 
     >>> gi = ig.intersection([g, g2, g3])
 
@@ -153,7 +153,7 @@ These and other operations are also available as methods of the :class:`Graph` c
     >>> g.intersection(g2)
     >>> g.disjoint_union(g2)
     >>> g.difference(g2)
-    >>> g.complementer()  # complement graph, same nodes but missing edges
+    >>> g.complementer()  # complement graph, same vertices but missing edges
 
 and even as numerical operators::
 
@@ -407,7 +407,7 @@ To compute the minimum spanning tree, use :meth:`Graph.spanning_tree`.
 
 To compute graph k-cores, the method :meth:`Graph.k_core` is available.
 
-The dominator tree from a given node can be obtained with :meth:`Graph.dominator`.
+The dominator tree from a given vertex can be obtained with :meth:`Graph.dominator`.
 
 Bipartite graphs can be decomposed using :meth:`Graph.bipartite_projection`. The size of the projections can be computed using :meth:`Graph.bipartite_projection_size`.
 
@@ -433,7 +433,7 @@ Flow
 
 Flows can be computed in both directed and undirected graphs. The following functions are available:
 
-- :meth:`Graph.maxflow` between two nodes
+- :meth:`Graph.maxflow` between two vertices
 - :meth:`Graph.maxflow_value` - similar to the previous one, but only the value is returned
 - :meth:`Graph.gomory_hu_tree` (undirected graphs only)
 
